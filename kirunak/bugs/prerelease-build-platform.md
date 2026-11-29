@@ -16,6 +16,11 @@ An app with an iOS and a Mac build of one number (Asilak ships both from one com
 - `newestBuild` takes the newest build of the app on any platform (`sort=-uploadedDate&limit=1`, no `filter[preReleaseVersion.platform]`), and `waitForProcessing` returns the first one whose id differs from the one before the upload. [file src/commands/prerelease.mjs]
 - In Asilak's run, Apple's upload records showed iOS 23e8643e COMPLETE at 16:50:15 PST and Mac 948dcc01 COMPLETE at 16:52:28, the iOS build listed only a few minutes later, and prerelease had already printed the Mac one as VALID. [research App Store Connect API buildUploads and builds by platform, read 2026-11-29]
 - `prepare` was not misled: it attached the IOS build once processing ended. [command npx vydanne prepare --config vydanne.ios.config.mjs --apply]
+- `node --test scripts/held-build.test.mjs`: the new "a Mac build of the same number is not the iOS build" failed on master ("refusing: build 7 is already on App Store Connect", the fake client holding only a MAC_OS build 7) and passes on bug/prerelease-build-platform, with a fake `xcrun` on PATH showing the ipa uploaded and the IOS build attached; "the build-number gate still counts every platform" (iOS 7 below a Mac 8 refused) passes on both; `npm run verify` passes on the branch. [command node --test scripts/held-build.test.mjs]
+- Questions 1 and 2 read together: the gate refuses a number below any platform's highest or not above this platform's highest, so the same number on another platform passes (Q2's scenario needs it to). [file src/commands/prerelease.mjs]
+
+## Fix written
+- prerelease reads only IOS builds (`filter[preReleaseVersion.platform]=IOS` in `appBuilds` and `newestBuild`), keeps the number gate across platforms, test and docs updated [commit 700826e]
 
 ## Questions
 1. Should prerelease filter every build lookup (`appBuilds`, `newestBuild`) by the upload's platform with `filter[preReleaseVersion.platform]=IOS`, and keep the build-number gate (the highest number) across all platforms?

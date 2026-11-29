@@ -14,7 +14,7 @@ An app with an iOS and a Mac build of one number (Asilak ships both from one com
 ## What was found
 - `appBuilds` lists the app's builds with no platform filter and keys them by number alone (`held.set(String(raw), b)`), so `alreadyUp` is true for an iOS ipa when only the Mac build of that number exists. [file src/commands/prerelease.mjs]
 - `newestBuild` takes the newest build of the app on any platform (`sort=-uploadedDate&limit=1`, no `filter[preReleaseVersion.platform]`), and `waitForProcessing` returns the first one whose id differs from the one before the upload. [file src/commands/prerelease.mjs]
-- In Asilak's run, Apple's upload records showed iOS 23e8643e COMPLETE at 16:50:15 PST and Mac 948dcc01 COMPLETE at 16:52:28, the iOS build listed only a few minutes later, and prerelease had already printed the Mac one as VALID. [command GET /v1/apps/<app>/buildUploads, /v1/builds?filter[preReleaseVersion.platform]=IOS]
+- In Asilak's run, Apple's upload records showed iOS 23e8643e COMPLETE at 16:50:15 PST and Mac 948dcc01 COMPLETE at 16:52:28, the iOS build listed only a few minutes later, and prerelease had already printed the Mac one as VALID. [research App Store Connect API buildUploads and builds by platform, read 2026-11-29]
 - `prepare` was not misled: it attached the IOS build once processing ended. [command npx vydanne prepare --config vydanne.ios.config.mjs --apply]
 
 ## Questions

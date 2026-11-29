@@ -119,3 +119,62 @@ test('Play: a versionCode Play holds for THIS bundle is reused (promoting to ano
   assert.deepEqual(client.calls.find(([m]) => m === 'putTrack')[2][0].versionCodes, ['7']);
   assert.ok(client.calls.some(([m]) => m === 'commit'));
 });
+
+/** A fake `xcrun` first on PATH: altool succeeds, and each call's arguments are logged, one line each. */
+function fakeXcrun() {
+  const dir = tmp('xcrun');
+  const log = path.join(dir, 'calls.log');
+  fs.writeFileSync(path.join(dir, 'xcrun'), `#!/bin/sh\necho "$*" >> ${JSON.stringify(log)}\n`, { mode: 0o755 });
+  return { PATH: `${dir}${path.delimiter}${process.env.PATH}`, calls: () => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '') };
+}
+
+/** App Store Connect holding the given builds of other platforms; the IOS build 7 appears once altool has uploaded. */
+function appleWithOtherPlatforms(others, uploaded) {
+  const calls = [];
+  const ios7 = { id: 'b7-ios', platform: 'IOS', attributes: { version: '7', processingState: 'VALID' } };
+  return {
+    calls,
+    appId: 'app1',
+    dryRun: false,
+    async findApp() {},
+    async get(p) {
+      calls.push(['GET', p]);
+      if (p.startsWith('/v1/builds')) {
+        const all = [...(uploaded() ? [ios7] : []), ...others];
+        const platform = /filter\[preReleaseVersion\.platform\]=([A-Z_]+)/.exec(p)?.[1];
+        return { json: { data: all.filter((b) => !platform || b.platform === platform) } };
+      }
+      if (p.endsWith('/build?fields[builds]=version')) return { json: { data: null } };
+      if (p.includes('/betaGroups')) return { json: { data: [] } };
+      throw new Error(`unexpected GET ${p}`);
+    },
+    async editVersion() { return { id: 'v1', attributes: { versionString: '1.4', appStoreState: 'PREPARE_FOR_SUBMISSION' } }; },
+    async patch(p, body) { calls.push(['PATCH', p, body]); return { status: 200, json: {} }; },
+    async post(p, body) { calls.push(['POST', p, body]); return { status: 201, json: {} }; },
+  };
+}
+
+test('iOS: a Mac build of the same number is not the iOS build: it is uploaded, and the IOS one is attached', mac, async () => {
+  const file = ipa(tmp('ipa-mac-same'));
+  const xcrun = fakeXcrun();
+  const mac7 = { id: 'b7-mac', platform: 'MAC_OS', attributes: { version: '7', processingState: 'VALID' } };
+  const client = appleWithOtherPlatforms([mac7], () => xcrun.calls().includes('--upload-app'));
+  const { result, out } = await withEnv({ VYDANNE_IPA: file, VYDANNE_ATTACH_HELD: undefined, PATH: xcrun.PATH },
+    () => captured(() => runApple({ bundleId: 'com.example.app', ios: {} }, client, { keyId: 'K', issuerId: 'I' })));
+  assert.equal(result, true, out);
+  assert.match(xcrun.calls(), /--upload-app -f \S+ -t ios/, 'the ipa was uploaded');
+  assert.deepEqual(client.calls.filter(([m]) => m === 'PATCH').map(([, p, b]) => [p, b.data.id]),
+    [['/v1/appStoreVersions/v1/relationships/build', 'b7-ios']]);
+});
+
+test('iOS: the build-number gate still counts every platform: below a Mac build is refused', mac, async () => {
+  const file = ipa(tmp('ipa-mac-above'));
+  const xcrun = fakeXcrun();
+  const mac8 = { id: 'b8-mac', platform: 'MAC_OS', attributes: { version: '8', processingState: 'VALID' } };
+  const client = appleWithOtherPlatforms([mac8], () => false);
+  const { result, out } = await withEnv({ VYDANNE_IPA: file, VYDANNE_ATTACH_HELD: undefined, PATH: xcrun.PATH },
+    () => captured(() => runApple({ bundleId: 'com.example.app', ios: {} }, client, { keyId: 'K', issuerId: 'I' })));
+  assert.equal(result, false, out);
+  assert.match(out, /refusing: build 7 is not above 8/);
+  assert.equal(xcrun.calls(), '', 'nothing validated or uploaded');
+});

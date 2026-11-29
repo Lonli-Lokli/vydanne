@@ -315,7 +315,8 @@ it to an **internal** group. External groups are REFUSED — they need Beta App 
 another name — and App Store review is never submitted, mirroring the Play side refusing `production`.
 Before any network call `prerelease` checks the build's own id against the config: the `.aab` manifest's package must equal `google.packageName`, and the `.ipa`'s `CFBundleIdentifier` must equal `bundleId`. A build with another id (a debug, staging or other variant of the app) or one whose id cannot be read is REFUSED, and no flag or env var skips it.
 It then points the version being prepared AT that build, so the fix-and-re-upload loop is one command:
-re-running re-points (the relationship holds one build). A build number Apple already holds is REFUSED
+re-running re-points (the relationship holds one build). Every build it reads is an IOS one (a Mac build of the
+same number is not it), and a number below any platform's build is REFUSED. An iOS build number Apple already holds is REFUSED
 (ASC cannot tell the same binary from a new one); `VYDANNE_ATTACH_HELD=1` says it is the same binary
 (a re-run after `withdraw`) and attaches the held build. A version that is `IN_REVIEW` or
 `READY_FOR_SALE` is left alone, since re-pointing it would mean withdrawing a submission.

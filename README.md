@@ -438,9 +438,11 @@ checks up front. The archive is validated before it is uploaded, so the common r
 entitlements, missing icons, a version Apple already holds) cost seconds rather than a full transfer.
 
 Build numbers come from the archive's own `CFBundleVersion`. An archive carrying a number Apple already
-holds is refused before any transfer, instead of the held build being attached in its place: App Store
+holds for an iOS build is refused before any transfer, instead of the held build being attached in its place: App Store
 Connect keeps no hash to tell the same binary from a new one, so after a `withdraw`, when the archive
-IS the held build, `VYDANNE_ATTACH_HELD=1` attaches it. On Play a used versionCode is reused only when
+IS the held build, `VYDANNE_ATTACH_HELD=1` attaches it. A number below any platform's build is refused
+too; the Mac build of the same number (one commit's iOS and Mac builds) is not the iOS one, so it is
+neither attached nor waited on. On Play a used versionCode is reused only when
 Play's copy has this bundle's sha256 (promoting a build to another track); a different bundle is refused.
 
 It also **points the version you are preparing at the build it just uploaded**, which is the loop

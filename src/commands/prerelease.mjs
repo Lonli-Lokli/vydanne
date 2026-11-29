@@ -70,6 +70,10 @@ async function altool(args, credentials) {
   return run_("xcrun", full, { maxBuffer: 32 * 1024 * 1024 });
 }
 
+/** The platform this command uploads for: altool is called with `-t ios`, so every build it picks is an IOS one. */
+const PLATFORM = "IOS";
+const ON_PLATFORM = `&filter[preReleaseVersion.platform]=${PLATFORM}`;
+
 /**
  * **The highest build number this app has, which is not the same as the newest.**
  *
@@ -77,20 +81,31 @@ async function altool(args, credentials) {
  * Vodar's newest upload WAS the broken one, a build numbered `1` sitting above a `131`, so
  * comparing against it would have compared 1 with 1 and waved it through. The invariant is about
  * the maximum, so read the maximum.
+ *
+ * Two readings, because an app can ship iOS and Mac builds of one number from one commit (Asilak):
+ * [highest] counts every platform, so a number below any of them is still refused, while [held] and
+ * [highestHere] are this platform's alone. Keyed by number across platforms, a Mac build 4771 read as
+ * the iOS 4771 already up (2026-11-29), and the iOS archive was never uploaded.
  */
 async function appBuilds(client) {
-  const { json } = await client.get(
-    `/v1/builds?filter[app]=${client.appId}&sort=-uploadedDate&limit=200&fields[builds]=version,processingState`,
-  );
-  let highest = null;
+  const list = async (filter) => {
+    const { json } = await client.get(
+      `/v1/builds?filter[app]=${client.appId}${filter}&sort=-uploadedDate&limit=200&fields[builds]=version,processingState`,
+    );
+    return json.data || [];
+  };
+  const max = (builds) => {
+    let n = null;
+    for (const b of builds) {
+      const v = Number(b.attributes?.version);
+      if (Number.isFinite(v) && (n == null || v > n)) n = v;
+    }
+    return n;
+  };
+  const here = await list(ON_PLATFORM);
   const held = new Map();
-  for (const b of json.data || []) {
-    const raw = b.attributes?.version;
-    held.set(String(raw), b);
-    const n = Number(raw);
-    if (Number.isFinite(n) && (highest == null || n > highest)) highest = n;
-  }
-  return { highest, held };
+  for (const b of here) held.set(String(b.attributes?.version), b);
+  return { highest: max(await list("")), highestHere: max(here), held };
 }
 
 /**
@@ -128,10 +143,10 @@ async function ipaPlistKey(ipa, key) {
   }
 }
 
-/** The newest build Apple has for this app, if any. */
+/** The newest IOS build Apple has for this app, if any: another platform's upload is not this one's. */
 async function newestBuild(client) {
   const { json } = await client.get(
-    `/v1/builds?filter[app]=${client.appId}&sort=-uploadedDate&limit=1` +
+    `/v1/builds?filter[app]=${client.appId}${ON_PLATFORM}&sort=-uploadedDate&limit=1` +
       `&fields[builds]=version,processingState,uploadedDate`,
   );
   return json.data?.[0] ?? null;
@@ -177,7 +192,7 @@ export async function run(config, client, credentials) {
   //
   // Refusing costs a re-archive. Accepting costs a permanently untraceable release.
   const declared = await ipaBuildNumber(ipa);
-  const { highest, held } = await appBuilds(client);
+  const { highest, highestHere, held } = await appBuilds(client);
   // Already on the app? That is one of two things, and App Store Connect cannot say which: it keeps
   // no hash of a build's binary. Either this archive went up earlier and the version it was meant for
   // was locked in review at the time (the exact shape `withdraw` creates: re-uploading is impossible
@@ -198,11 +213,13 @@ export async function run(config, client, credentials) {
       return false;
     } else if (alreadyUp) {
       console.log(green("  already uploaded (VYDANNE_ATTACH_HELD=1) — skipping the transfer, attaching it below"));
-    } else if (highest != null && Number(declared) <= highest) {
+    } else if ((highestHere != null && Number(declared) <= highestHere) || (highest != null && Number(declared) < highest)) {
       // Not above the highest, and not one Apple holds: the number went BACKWARDS. That is a
       // build-number fallback firing, not a re-run, and the two are worth telling apart — the
       // first version of this gate refused both and made the legitimate case impossible.
-      console.error(red(`  refusing: build ${declared} is not above ${highest}, which this app already has.`));
+      // Another platform's build of the SAME number is the one exception: one commit's iOS and Mac builds.
+      const above = highestHere != null && Number(declared) <= highestHere ? highestHere : highest;
+      console.error(red(`  refusing: build ${declared} is not above ${above}, which this app already has.`));
       console.error("  A build number that did not grow is almost always a fallback firing — check that");
       console.error("  the archive was made where git works, or pass BUILD_NUMBER=<n> deliberately.");
       console.error("  Apple would accept this upload; it is not recoverable afterwards.");

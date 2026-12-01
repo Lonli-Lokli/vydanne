@@ -283,7 +283,8 @@ export interface PushConfig {
  *
  * Merged over an all-NONE base, so declare only what applies. Apple computes the rating band from
  * these — you describe the content, it decides the number. Enum keys take
- * 'NONE' | 'INFREQUENT_OR_MILD' | 'FREQUENT_OR_INTENSE'; the rest are booleans.
+ * 'NONE' | 'INFREQUENT_OR_MILD' | 'FREQUENT_OR_INTENSE'; the rest are booleans. The two overrides take
+ * ratings instead, and only ever raise the band Apple computes: describe the content first.
  */
 export interface AgeRatingConfig {
   advertising?: boolean;
@@ -311,8 +312,10 @@ export interface AgeRatingConfig {
   violenceCartoonOrFantasy?: AgeRatingLevel;
   violenceRealisticProlongedGraphicOrSadistic?: AgeRatingLevel;
   violenceRealistic?: AgeRatingLevel;
-  ageRatingOverrideV2?: AgeRatingLevel;
-  koreaAgeRatingOverride?: AgeRatingLevel;
+  /** Raises the rating Apple computes, never lowers it. */
+  ageRatingOverrideV2?: "NONE" | "NINE_PLUS" | "THIRTEEN_PLUS" | "SIXTEEN_PLUS" | "EIGHTEEN_PLUS" | "UNRATED";
+  /** Korea only, e.g. when the GRAC issues a rating of its own. */
+  koreaAgeRatingOverride?: "NONE" | "ALL" | "TWELVE_PLUS" | "FIFTEEN_PLUS" | "NINETEEN_PLUS";
 }
 
 export type AgeRatingLevel = "NONE" | "INFREQUENT_OR_MILD" | "FREQUENT_OR_INTENSE";

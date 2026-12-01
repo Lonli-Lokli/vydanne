@@ -76,7 +76,8 @@ is refused instead of defaulted — that is deliberate, and re-adding a default 
   been emailed to BIS and the NSA, and while it is false the PDF does not claim it was submitted.
 - **`ageRating`** — needed for any `rating` above `"4+"`. Describe the CONTENT
   (`{ violenceCartoonOrFantasy: "INFREQUENT_OR_MILD" }`, merged over an all-NONE base); Apple computes
-  the band. `"4+"` alone needs nothing else.
+  the band. `"4+"` alone needs nothing else. An override (`ageRatingOverrideV2: "NINE_PLUS"`, or
+  `koreaAgeRatingOverride`) only raises that band, never lowers it: use it after the content is described.
 - **`reviewContact` / demo account** — whether App Review needs a login is inferred from
   `<metadataDir>/review_information/demo_user.txt` + `demo_password.txt` (both gitignored). An app with
   a sign-in wall and no demo account is a guaranteed rejection.

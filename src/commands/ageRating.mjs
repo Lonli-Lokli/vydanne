@@ -34,6 +34,17 @@ const BASE = {
 const DESCRIPTOR_VALUES = new Set([N, "INFREQUENT_OR_MILD", "FREQUENT_OR_INTENSE"]);
 
 /**
+ * Values Apple accepts for each override, from its App Store Connect API OpenAPI spec (4.6.1,
+ * AgeRatingDeclarationUpdateRequest): ratings, not descriptor levels, so NINE_PLUS is no typo here.
+ * SEVENTEEN_PLUS belongs to the deprecated `ageRatingOverride`, which is never sent. An override only
+ * raises the rating Apple computes from the descriptors; it never lowers it.
+ */
+const OVERRIDE_VALUES = {
+  ageRatingOverrideV2: new Set([N, "NINE_PLUS", "THIRTEEN_PLUS", "SIXTEEN_PLUS", "EIGHTEEN_PLUS", "UNRATED"]),
+  koreaAgeRatingOverride: new Set([N, "ALL", "TWELVE_PLUS", "FIFTEEN_PLUS", "NINETEEN_PLUS"]),
+};
+
+/**
  * The attributes to send, or a human-readable problem.
  *
  * A declaration is validated against the schema BEFORE it reaches Apple, because the failure otherwise
@@ -66,7 +77,9 @@ export function resolveAttributes(config) {
   const bad = [];
   for (const [k, v] of Object.entries(declared)) {
     if (k === "kidsAgeBand") continue; // null | FIVE_AND_UNDER | SIX_TO_EIGHT | NINE_TO_ELEVEN
-    if (typeof BASE[k] === "boolean" && typeof v !== "boolean") bad.push(`${k} must be true or false`);
+    if (k in OVERRIDE_VALUES) {
+      if (!OVERRIDE_VALUES[k].has(v)) bad.push(`${k} must be one of ${[...OVERRIDE_VALUES[k]].join(" / ")}`);
+    } else if (typeof BASE[k] === "boolean" && typeof v !== "boolean") bad.push(`${k} must be true or false`);
     else if (typeof BASE[k] === "string" && !DESCRIPTOR_VALUES.has(v)) bad.push(`${k} must be one of ${[...DESCRIPTOR_VALUES].join(" / ")}`);
   }
   if (bad.length) return { problem: `age-rating: ${bad.join("; ")}` };

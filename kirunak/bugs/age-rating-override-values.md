@@ -23,6 +23,12 @@ answers "ageRatingOverrideV2 must be one of NONE / INFREQUENT_OR_MILD / FREQUENT
 - The comment says "`kidsAgeBand` and the overrides are checked separately", but only `kidsAgeBand` is skipped [file src/commands/ageRating.mjs:33]
 - The loop tests every string key against `DESCRIPTOR_VALUES`, so the overrides fall into it [file src/commands/ageRating.mjs:70]
 - The refusal seen on Uharu's config, 2026-11-30 [command vydanne age-rating]
+- Apple's spec gives ageRatingOverrideV2 NONE, NINE_PLUS, THIRTEEN_PLUS, SIXTEEN_PLUS, EIGHTEEN_PLUS, UNRATED, and koreaAgeRatingOverride NONE, ALL, TWELVE_PLUS, FIFTEEN_PLUS, NINETEEN_PLUS (ALL and TWELVE_PLUS beyond what was believed) [file https://developer.apple.com/sample-code/app-store-connect/app-store-connect-openapi-specification.zip openapi.oas.json 4.6.1, AgeRatingDeclarationUpdateRequest]
+- Before the fix, 4 of the 5 tests in scripts/age-rating.test.mjs fail (NINE_PLUS refused as "must be one of NONE / INFREQUENT_OR_MILD / FREQUENT_OR_INTENSE"); a descriptor given NINE_PLUS is refused already [command node --test scripts/age-rating.test.mjs]
+- After the fix, all 5 pass, and `npm run verify` passes with check:age-rating in it [command npm run verify]
+
+## Fix written
+- Overrides checked against their own values from Apple's spec, a test in verify, types and docs (README, SKILL.md) saying an override only raises the band [commit ffb7295]
 
 ## Questions
 1. What should the fix be?

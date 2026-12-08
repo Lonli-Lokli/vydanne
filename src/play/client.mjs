@@ -55,6 +55,12 @@ export class PlayClient {
   // imageType: phoneScreenshots | sevenInchScreenshots | tenInchScreenshots | wearScreenshots |
   //            tvScreenshots | icon | featureGraphic | promoGraphic | tvBanner
   listImages(editId, language, imageType) { return this.req("GET", `/edits/${editId}/listings/${language}/${imageType}`); }
+  /** An image's original bytes, from the `url` listImages gives (which alone serves a smaller copy). */
+  async downloadImage(url) {
+    const res = await fetch(`${url}=s0`);
+    if (!res.ok) throw new Error(`image download ${res.status}: ${url}`);
+    return Buffer.from(await res.arrayBuffer());
+  }
   deleteAllImages(editId, language, imageType) { return this.req("DELETE", `/edits/${editId}/listings/${language}/${imageType}`); }
   async uploadImage(editId, language, imageType, filePath) {
     const bytes = fs.readFileSync(filePath);

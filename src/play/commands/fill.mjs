@@ -5,13 +5,25 @@ import { reportCrossStore } from "../../crossStore.mjs";
 import { playImages, imageLocales } from "../images.mjs";
 import { checkLargeScreenSet, manualImages, PLAY_API_IMAGE_TYPES } from "../manual.mjs";
 import { refusedShots } from "../../shotGate.mjs";
+import { putOneLanguage } from "../oneLanguage.mjs";
 
 const FIELDS = [["title", "title"], ["shortDescription", "short_description"], ["fullDescription", "full_description"]];
+
+/** The listing fields `lang` has a local file for. */
+function localText(g, lang) {
+  const body = {};
+  for (const [attr, file] of FIELDS) {
+    const p = path.join(g.metadataDir, lang, `${file}.txt`);
+    if (fs.existsSync(p)) body[attr] = fs.readFileSync(p, "utf8").replace(/\n+$/, "");
+  }
+  return body;
+}
 
 // Push the Play listing (text + images) inside one Edit, then validate and commit. iOS/Android are separate
 // stores — this is the Google half. Images only touch a type whose local asset EXISTS (so a missing local
 // set never deletes the live one). Without `--apply` it validates and discards without committing.
-export async function run(config, client) {
+// `lang` pushes that one language and no other (src/play/oneLanguage.mjs); `imagesFrom` gives it Play's own pictures.
+export async function run(config, client, { lang, imagesFrom } = {}) {
   const g = config.google;
   // SAFE BY DEFAULT: validate + discard the edit unless `--apply`. A store-mutating commit must be an
   // explicit opt-in — never the default (a stale/partial local set could otherwise clobber a live one).
@@ -20,6 +32,10 @@ export async function run(config, client) {
   const localLangs = fs.existsSync(g.metadataDir)
     ? fs.readdirSync(g.metadataDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)
     : [];
+  if (lang && !localLangs.includes(lang)) {
+    console.error(red(`fill(play): no listing folder ${path.join(g.metadataDir, lang)}, so there is nothing to push for ${lang}.`));
+    return false;
+  }
   const haveImages = IMAGES.some(([, src]) => fs.existsSync(src));
   if (!localLangs.length && !haveImages) {
     console.log(yellow(`fill(play): no local listing folders under ${g.metadataDir} and no local play assets — nothing to upload yet (populate them, or run \`vydanne bridge\`).`));
@@ -34,7 +50,8 @@ export async function run(config, client) {
 
   // Every image set this fill would send, planned before an edit is opened, so a refusal touches nothing.
   const sets = [];
-  for (const lang of imageLocales(g, localLangs)) {
+  const pictured = imagesFrom ? [] : imageLocales(g, localLangs).filter((l) => !lang || l === lang);
+  for (const lang of pictured) {
     for (const [type, src, kind] of IMAGES) {
       // A per-locale override directory (`<src>/<lang>`) wins when it exists, so an app can localize
       // some slots and leave the rest shared without listing every combination in the config.
@@ -50,7 +67,7 @@ export async function run(config, client) {
   // the whole fill. Screenshots only; the icon and the feature graphic are not compared shots.
   const shots = sets.filter((s) => s.kind === "dir").flatMap((s) => s.files);
   // Sets the API cannot take (the Chromebook set): checked like the rest, and named for Play Console.
-  const manual = manualImages(config).filter(([, dir]) => fs.existsSync(dir))
+  const manual = (pictured.length ? manualImages(config) : []).filter(([, dir]) => fs.existsSync(dir))
     .map(([type, dir]) => ({ type, dir: path.resolve(dir), ...checkLargeScreenSet(dir) }));
   const refused = refusedShots(config, [...shots, ...manual.flatMap((m) => m.files)]) || [];
   if (refused.length) {
@@ -67,13 +84,18 @@ export async function run(config, client) {
     console.log(yellow(`  ${m.type}: Play's API cannot take this set (its image types are ${PLAY_API_IMAGE_TYPES.join(", ")}), so it is not pushed. ${m.files.length} image(s) checked; upload the folder ${m.dir} by hand in Play Console, in the listing's Chromebook screenshots.`));
   }
 
+  // One language is put whole by putOneLanguage, so the two loops below have nothing left to send.
+  const [everyLang, everySet] = lang ? [[], []] : [localLangs, sets];
   const editId = await client.newEdit();
   try {
+    if (lang && !(await putOneLanguage(client, editId, { lang, imagesFrom, body: localText(g, lang), sets }))) {
+      await client.deleteEdit(editId);
+      console.log(green(`fill(play): nothing to change, Play's ${lang} is already this.`));
+      return true;
+    }
     // Listing text
-    for (const lang of localLangs) {
-      const read = (f) => { const p = path.join(g.metadataDir, lang, `${f}.txt`); return fs.existsSync(p) ? fs.readFileSync(p, "utf8").replace(/\n+$/, "") : undefined; };
-      const body = {};
-      for (const [attr, file] of FIELDS) { const t = read(file); if (t !== undefined) body[attr] = t; }
+    for (const lang of everyLang) {
+      const body = localText(g, lang);
       if (Object.keys(body).length) {
         const r = await client.putListing(editId, lang, body);
         if (r.status >= 300) throw new Error(`listing ${lang} ${r.status}: ${JSON.stringify(r.json).slice(0, 160)}`);
@@ -81,7 +103,7 @@ export async function run(config, client) {
       }
     }
     // Images — replace a type only when the local asset exists (delete-all then upload).
-    for (const { lang, type, files } of sets) {
+    for (const { lang, type, files } of everySet) {
       // A dir that EXISTS but is empty is different from a missing one: someone (the store-assets
       // bridge, when zdymak stops producing a form factor) deliberately emptied it, expecting the live
       // set to follow. It doesn't — never-delete-by-omission holds — but that must be said, because the

@@ -549,6 +549,10 @@ export declare function runCommand(
     configPath?: string;
     store?: Store;
     apply?: boolean;
+    /** `fill` on google: push this one Play language, and write to no other (`--lang`). */
+    lang?: string;
+    /** With `lang`: take its pictures from what Play shows for this language now, not from the repo (`--images-from`). */
+    imagesFrom?: string;
     /** Shown to middleware as `ctx.argv`. */
     argv?: string[];
   },

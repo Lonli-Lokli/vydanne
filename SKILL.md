@@ -389,6 +389,11 @@ from — uploaded is not released. Tag as you release.
 (OAuth2 service account; **scoped to the config's `packageName`** — a shared key can't touch another app).
 The AAB binary and the (YouTube-URL) promo video stay outside vydanne.
 
+**One Play language: `fill --store google --lang <code>`** pushes that folder's text and pictures and writes to no other
+language. Use it to add or fix a language between releases: a plain `fill` also publishes every other folder's text and
+art that Play does not show yet. `--images-from <lang>` takes the pictures from what Play shows for another language
+now, reading none from the repo. Refused outside `fill --store google`.
+
 ## Blank screenshots — the check that had to exist
 
 Palon uploaded a device frame containing pure white and an iOS status bar to a version that reached

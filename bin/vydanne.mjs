@@ -7,6 +7,7 @@ import { Client } from "../src/client.mjs";
 import { COMMANDS, PLAY_COMMANDS } from "../src/registry.mjs";
 import { yellow } from "../src/util.mjs";
 import { runMiddleware } from "../src/middleware.mjs";
+import { checkLanguageOptions, languageOptions } from "../src/play/oneLanguage.mjs";
 
 const VERSION = JSON.parse(readFileSync(new URL("../package.json", import.meta.url))).version;
 
@@ -41,6 +42,9 @@ const through = (cfg, execute, extra = {}) => runMiddleware(cfg.middleware, {
 }, execute);
 
 try {
+  // Before anything else: a command that ignored `--lang` would push every language where one was asked for.
+  const language = languageOptions(argv);
+  checkLanguageOptions(language, cmd, store);
   if (["version", "-v", "--version"].includes(cmd)) {
     console.log(`vydanne ${VERSION}`);
   } else if (cmd === "auth") {
@@ -95,7 +99,7 @@ try {
       const client = await PlayClient.create({ keyPath: cfg.google.serviceAccountKey, packageName: cfg.google.packageName, dryRun });
       if (dryRun) console.log(yellow(`DRY RUN — '${cmd} --store google' validates against Play and discards the edit. Add --apply to commit.`));
       const { run } = await import(`../src/play/commands/${spec.mod}.mjs`);
-      return { ok: (await run(cfg, client)) !== false, planned: [] };
+      return { ok: (await run(cfg, client, language)) !== false, planned: [] };
     }, { dryRun, writes: Boolean(spec.writes) });
     if (result?.ok === false) process.exit(1);
   } else if (COMMANDS[cmd]) {
@@ -147,6 +151,9 @@ usage: vydanne <command> [--apply] [--config vydanne.config.mjs]
                   Ends at a green preflight — Add to Review + Submit stay yours, in the web UI.
 ✎ fill            metadata + screenshots + previews (native; iOS & macOS separate). iphoneduo_*
                   files are the iPhone Duo set: outer and inner screens in ONE set of ten.
+                  --store google --lang <code> pushes that ONE Play language, text and pictures,
+                  and writes to no other; --images-from <lang> gives it the pictures Play shows
+                  for that other language now instead of the repo's.
 ✎ appinfo         App Store category + the content-rights answer — the two app-level facts that
                   block Add for Review and belong to no single release. 'categories' takes Apple's
                   ids (GAMES, GAMES_PUZZLE — not display names); 'contentRights: false' for an app

@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { Client } from "./client.mjs";
 import { loadConfig } from "./config.mjs";
 import { runMiddleware } from "./middleware.mjs";
+import { checkLanguageOptions } from "./play/oneLanguage.mjs";
 import { COMMANDS, PLAY_COMMANDS } from "./registry.mjs";
 
 export { Client } from "./client.mjs";
@@ -37,11 +38,16 @@ export { DEFAULT_PLAY_IMAGES, PLAY_IMAGE_KIND, playImages } from "./play/images.
  * @param {string} [opts.configPath] path to vydanne.config.mjs, when loading from disk
  * @param {"apple"|"google"} [opts.store]
  * @param {boolean} [opts.apply]     perform store writes (default false — dry run)
+ * @param {string} [opts.lang]       `fill` on google: push this one language alone (the CLI's `--lang`)
+ * @param {string} [opts.imagesFrom] with `lang`: its pictures are Play's own for this language (`--images-from`)
  * @param {string[]} [opts.argv]     the command-line arguments to show middleware (default: none)
  */
 export async function runCommand(name, opts = {}) {
   const { store = "apple", apply = false, configPath } = opts;
   if (store !== "apple" && store !== "google") throw new Error(`vydanne: unknown store '${store}' (expected: apple, google)`);
+
+  const language = { lang: opts.lang, imagesFrom: opts.imagesFrom };
+  checkLanguageOptions(language, name, store);
 
   const config = opts.config || (await loadConfig(configPath));
   const table = store === "google" ? PLAY_COMMANDS : COMMANDS;
@@ -66,7 +72,7 @@ export async function runCommand(name, opts = {}) {
       const { PlayClient } = await import("./play/client.mjs");
       const client = await PlayClient.create({ keyPath: config.google.serviceAccountKey, packageName: config.google.packageName, dryRun });
       const { run } = await import(`./play/commands/${spec.mod}.mjs`);
-      return { ok: (await run(config, client)) !== false, planned: [] };
+      return { ok: (await run(config, client, language)) !== false, planned: [] };
     }
     const client = spec.client ? new Client({ keyId: config.keyId, issuerId: config.issuerId, keyPath: config.keyPath, keyContent: config.keyContent, dryRun }) : null;
     const { run } = await import(`./commands/${spec.mod}.mjs`);

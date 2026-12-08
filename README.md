@@ -413,6 +413,17 @@ npx vydanne fill --store google           # dry run — shows what would change
 npx vydanne fill --store google --apply   # actually do it
 ```
 
+`fill` pushes every listing folder. To send **one language alone**, name it:
+
+```sh
+npx vydanne fill --store google --lang es-419                        # its text and its pictures, no other language
+npx vydanne fill --store google --lang es-419 --images-from es-ES    # the pictures Play shows for es-ES now
+```
+
+It says which fields and picture sets are new, changed or unchanged, sends only those, and drops the edit if another
+language's text differs in it. With `--images-from` no picture is read from your folders: use it when they hold art
+that Play does not show yet. Both work only with `fill --store google`, and are refused anywhere else.
+
 ### `prerelease` — the build, to testers
 
 `fill` writes the *listing*; `prerelease` uploads the **binary** — to TestFlight on Apple, or to a

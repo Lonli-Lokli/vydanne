@@ -1,0 +1,15 @@
+{
+  "task": "vydanne/iap-text",
+  "hash": "sha256:63fd0897623fcef9c1459585c77c9958235e3073d1171faceae8c9bdb03b4d23",
+  "approved": "2026-12-16T23:41:31+00:00",
+  "by": "owner",
+  "via": "mod",
+  "commit": "a614117",
+  "history": [
+    {
+      "hash": "sha256:63fd0897623fcef9c1459585c77c9958235e3073d1171faceae8c9bdb03b4d23",
+      "approved": "2026-12-16T23:41:31+00:00",
+      "amendment": null
+    }
+  ]
+}

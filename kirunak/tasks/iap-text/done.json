@@ -1,0 +1,120 @@
+{
+  "task": "vydanne/iap-text",
+  "accepted": "2026-12-18T16:11:30+00:00",
+  "by": "owner",
+  "via": "mod",
+  "commit": "8d2cf6c",
+  "review": "review-2.md",
+  "verdict": "met",
+  "head": "e5b4c01",
+  "reviewHash": "sha256:fe2fc0f75546b3c0b882a58e936693d55e48df0711e8036c894abecb55857a50",
+  "cost": {
+    "steps": [
+      {
+        "step": "S-1",
+        "weight": 910759,
+        "usd": 2.7372,
+        "calls": 64,
+        "runs": 3,
+        "medianContext": 64180
+      },
+      {
+        "step": "S-2",
+        "weight": 598435,
+        "usd": 1.8933,
+        "calls": 41,
+        "runs": 2,
+        "medianContext": 69999
+      },
+      {
+        "step": "S-3",
+        "weight": 725713,
+        "usd": 2.2146,
+        "calls": 53,
+        "runs": 2,
+        "medianContext": 79746
+      },
+      {
+        "step": "S-4",
+        "weight": 514989,
+        "usd": 1.6658,
+        "calls": 32,
+        "runs": 2,
+        "medianContext": 67665
+      },
+      {
+        "step": "S-5",
+        "weight": 1005563,
+        "usd": 2.9742,
+        "calls": 62,
+        "runs": 2,
+        "medianContext": 93281
+      },
+      {
+        "step": "S-6",
+        "weight": 77252,
+        "usd": 0.2136,
+        "calls": 13,
+        "runs": 2,
+        "medianContext": 27080
+      },
+      {
+        "step": "S-7",
+        "weight": 408780,
+        "usd": 1.3239,
+        "calls": 25,
+        "runs": 1,
+        "medianContext": 65855
+      },
+      {
+        "step": "S-9",
+        "weight": 163547,
+        "usd": 0.5122,
+        "calls": 24,
+        "runs": 3,
+        "medianContext": 32640
+      },
+      {
+        "step": "S-10",
+        "weight": 316289,
+        "usd": 0.9715,
+        "calls": 35,
+        "runs": 2,
+        "medianContext": 45871
+      },
+      {
+        "step": "S-12",
+        "weight": 223017,
+        "usd": 0.6796,
+        "calls": 29,
+        "runs": 2,
+        "medianContext": 40002
+      },
+      {
+        "step": "S-13",
+        "weight": 200978,
+        "usd": 0.683,
+        "calls": 15,
+        "runs": 1,
+        "medianContext": 43585
+      }
+    ],
+    "total": {
+      "weight": 5145321,
+      "usd": 15.8689,
+      "calls": 393,
+      "runs": 22,
+      "medianContext": 64180
+    },
+    "keeper": {
+      "keepalives": 0,
+      "misses": 0
+    },
+    "interactive": {
+      "sessions": 1,
+      "usd": 4.6055,
+      "tracked": 1
+    },
+    "comparisons": []
+  }
+}

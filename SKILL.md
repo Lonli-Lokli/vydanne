@@ -247,9 +247,10 @@ who it's for → honest close. Keep it scannable; lead each bullet with the payo
 `fill` (metadata + screenshots, native PATCH/chunked upload — works even at READY_FOR_REVIEW) ·
 `previews` (App Preview videos) · `creative` (iOS 27 product page header + search results asset, via the
 App Asset Library) · `appinfo` (category + content rights) · `age-rating` · `review-contact` · `accessibility` (draft; publish once
-live) · `privacy` (prints answers for the UI — the API can't reach Apple's iris host) · `iap` (validate +
-RGB flatten) · `compliance` (US self-classification PDF) · `bridge` (zdymak's output → the folders
-`fill` reads) · `diff` (what differs vs live, text AND media by checksum) · `preflight`
+live) · `privacy` (prints answers for the UI — the API can't reach Apple's iris host) · `iap` (purchase
+names + descriptions from `fastlane/iap/<productId>/<lang>/`, both stores, dry run until `npx vydanne iap --apply`;
+`VYDANNE_FLATTEN` makes an RGB review screenshot) · `compliance` (US self-classification PDF) · `bridge` (zdymak's output → the folders
+`fill` reads) · `diff` (what differs vs live, text AND media by checksum, and purchase text per field on both stores) · `preflight`
 (completeness gate + cross-store lint + stale-screenshot check) · `inspect` · `releases` · `auth` (what credentials
 resolved, and from where) · `locales` · `version`.
 
@@ -483,7 +484,7 @@ through that client. **A new command that touches the store must be marked `writ
 config → **write the English master listing (ASO, research-grounded)** → fan out one copywriter agent
 per locale → media from zdymak → **`bridge`** (zdymak's output into vydanne's folders — every time) →
 build via `prerelease --apply` whenever it is ready → `push` (read the dry run, then re-run with
-`--apply` — it is prepare → fill → previews → creative → age-rating → review-contact → accessibility → preflight,
+`--apply` — it is prepare → fill → iap → previews → creative → age-rating → review-contact → accessibility → preflight,
 stopping at the first failure) → `diff` to confirm → **a human submits**.
 
 ## Gotchas it encodes (don't re-derive)

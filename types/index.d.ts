@@ -13,7 +13,7 @@ export type CommandName =
    */
   | 'prepare'
   /**
-   * The whole release pipeline in its one working order: prepare → fill → previews → creative →
+   * The whole release pipeline in its one working order: prepare → fill → iap → previews → creative →
    * age-rating → review-contact → accessibility → preflight. Dry-run without --apply; stops at the first failure;
    * never submits — Add to Review and Submit stay manual.
    */
@@ -36,6 +36,14 @@ export type CommandName =
    * Dry run without --apply; VYDANNE_REPLACE=1 replaces a slot that shows something else.
    */
   | 'creative'
+  /**
+   * In-app purchase names and descriptions, every language, from
+   * `fastlane/iap/<productId>/<lang>/display_name.txt` and `description.txt` (or `iaps`), checked against the
+   * store's limits, then listed per product, language and field, live text beside new. Dry run without
+   * --apply. App Store: fills the purchase's draft version or makes one; `--store google`: Play's one-time
+   * products, live at once. `push` runs it after `fill`. `VYDANNE_FLATTEN=<png>` instead flattens a review
+   * screenshot to RGB, with no store call.
+   */
   | 'iap'
   | 'compliance'
   /**
@@ -607,9 +615,9 @@ export declare function playImages(config: VydanneConfig): Array<[string, string
 
 /** `writes` marks a command that mutates the STORE — those are dry-run unless the CLI gets `--apply`.
  *  `credentials` marks the one command (prerelease) whose altool child authenticates itself. */
-export declare const COMMANDS: Record<string, { mod: string; client?: boolean; credentials?: boolean; writes?: boolean }>;
-/** The same, for `--store google`. Same names, different backend. */
-export declare const PLAY_COMMANDS: Record<string, { mod: string; writes?: boolean }>;
+export declare const COMMANDS: Record<string, { mod: string; client?: boolean; credentials?: boolean; writes?: boolean; localWith?: string }>;
+/** The same, for `--store google`. Same names, different backend. `outsideEdit`: its writes go through no Edit. */
+export declare const PLAY_COMMANDS: Record<string, { mod: string; writes?: boolean; outsideEdit?: boolean }>;
 
 export interface ResolvedLocales {
   /** Each UI code's App Store code (the first, when its `localeMap` entry names several). */

@@ -249,8 +249,8 @@ already right. `VYDANNE_FLATTEN=1` reads a flat screenshot folder rather than pe
 |---|---|
 | `preflight` | **Run this first.** Checks the listing is complete, nothing is over a character limit, no locale mentions the other app store — and that the screenshots on the store are your *current* ones, not a stale set. It also asserts the fields no local file drives and that no diff can therefore see: copyright, the App Review contact, the age rating, the primary category and the content-rights declaration. Those are each set by their own command, so a listing that never ran one had them EMPTY while this printed green. Green means submittable. Also refuses a **blank screenshot** — a file with almost no distinct colours in the middle of the frame, i.e. one where the app drew nothing — a screenshot of a size its set does not take, and a set with more files than Apple allows (ten), both judged against Apple's own catalog. Notes, without blocking, an iPhone listing with no **iPhone Duo** set (optional until April 2027) and empty **header / search** slots; a local header or search asset the store does not show is a blocker. |
 | `prepare` | Starts the next release: creates the App Store version you're preparing and attaches your newest build to it. **Needed before `fill` on an app that already has a version on sale** — until a draft exists there is nothing for the listing text to go into. Reuses the draft if it's already there, so it's safe to re-run. It does *not* submit. |
-| `push` | **The whole release, one command**: runs `prepare` → `fill` → `previews` → `creative` → `age-rating` → `review-contact` → `accessibility` → `preflight`, in that order, stopping at the first failure. Dry run without `--apply`, like everything else. Ends at a green preflight — it never submits. |
-| `diff` | Shows exactly what's different between your files and what's live — text, screenshots and previews by checksum, and the header / search assets by the checksum `creative` records. Nothing is changed — a safe preview. |
+| `push` | **The whole release, one command**: runs `prepare` → `fill` → `iap` → `previews` → `creative` → `age-rating` → `review-contact` → `accessibility` → `preflight`, in that order, stopping at the first failure. Dry run without `--apply`, like everything else. Ends at a green preflight — it never submits. |
+| `diff` | Shows exactly what's different between your files and what's live — text, screenshots and previews by checksum, the header / search assets by the checksum `creative` records, and in-app purchase text per product, language and field (on Play too, with `--store google`). Nothing is changed — a safe preview. |
 | `fill` | Uploads your listing text and screenshots. Handles iPhone (including the iPhone Duo set), iPad and Mac. Refuses to upload text that names the other mobile platform, and a screenshot set with more files than Apple allows. |
 | `previews` | Uploads App Preview videos, every locale at once, and waits for all of them together (up to 30 minutes): a delivery Apple marks FAILED fails the run. A `poster` (`HH:MM:SS:FF`) is set only after the video is processed, and only counts once Apple has made a new, non-empty poster image for that frame; without one the run fails, because App Store Connect then shows a tile that never loads (Niva, 2026-10-14: four locales with a 0x0 poster). Leave `poster` out to keep Apple's own frame. `preflight` refuses a configured locale with no preview, or one whose poster image is empty. |
 | `creative` | Places the iOS 27 **product page header** and **search results** asset on the version being prepared, per localization — through Apple's App Asset Library, the only part of the API those slots exist in. Optional; nothing to do without the files. See [iOS 27](#ios-27-iphone-duo-and-the-product-page-header). |
@@ -263,19 +263,19 @@ already right. `VYDANNE_FLATTEN=1` reads a flat screenshot folder rather than pe
 | `review-contact` | Fills in the App Review contact details (who Apple calls if there's a problem). |
 | `accessibility` | Saves Accessibility Nutrition Labels from the `accessibility` block in your config, creating the declaration for each device family the app ships on (`devices`; default iPhone + iPad for iOS, Mac for macOS) when Apple has none yet. Stays a draft until your app is live. Refuses to run if you have not declared one — see below. |
 | `privacy` | Prints the privacy answers to paste into Apple's website (Apple's privacy section has no API). |
-| `iap` | Checks your in-app purchase text fits, and can strip transparency from an image. |
+| `iap` | Writes every in-app purchase's name and description, in every language you have files for, from `fastlane/iap/<productId>/<lang>/` — checked against the store's limits first, then listed product by product, live text beside new. Dry run without `--apply`. On the App Store it fills the draft purchase version or makes one; `--store google` writes Play's one-time products, live at once. `VYDANNE_FLATTEN=<png>` instead strips transparency from a review screenshot. See [In-app purchase text](#in-app-purchase-text). |
 | `compliance` | Generates the US encryption self-classification PDF that Apple asks for. |
 | `bridge` | Moves [zdymak](https://github.com/Lonli-Lokli/zdymak)'s captured screenshots into the folders `fill` reads, and its header and search graphics and reels into the folder `creative` reads — renaming locales to the stores' codes and files to the device-slot convention. Local files only; `--dry-run` previews. Run it after every capture. |
 | `version` | Prints the version of vydanne. |
 
-For **Google Play**, add `--store google` to `inspect`, `diff`, `preflight`, `fill`, or `prerelease`.
+For **Google Play**, add `--store google` to `inspect`, `diff`, `preflight`, `fill`, `iap`, or `prerelease`.
 
-`prepare`, `push`, `fill`, `previews`, `creative`, `appinfo`, `age-rating`, `review-contact`, `accessibility` and `prerelease`
+`prepare`, `push`, `fill`, `iap`, `previews`, `creative`, `appinfo`, `age-rating`, `review-contact`, `accessibility` and `prerelease`
 change the store, so they need [`--apply`](#--apply-or-nothing-happens); without it they report and exit.
 
 ## The release pipeline — the order matters
 
-A release is the same eight steps in the same order, every time. `prepare` must come first (until the
+A release is the same nine steps in the same order, every time. `prepare` must come first (until the
 draft version exists, nothing has anywhere to write) and `preflight` must come last (green has to be
 measured *after* the writes it blesses, or it blesses nothing). That ordering is exactly the kind of
 thing that lives in someone's head until the day it doesn't — so `push` runs it for you, stopping at the
@@ -284,8 +284,8 @@ first failure, and each step's own refusals still apply:
 ```sh
 npx vydanne prerelease --apply    # whenever the build is ready — before or after push is fine
 npx vydanne push                  # DRY RUN of the whole pipeline: read the plan
-npx vydanne push --apply          # do it: prepare → fill → previews → creative → age-rating
-                                  #        → review-contact → accessibility → preflight
+npx vydanne push --apply          # do it: prepare → fill → iap → previews → creative
+                                  #        → age-rating → review-contact → accessibility → preflight
 # then, in App Store Connect: Add to Review -> Submit  (always you, never vydanne)
 ```
 
@@ -399,6 +399,42 @@ app-preview-set resources** `fill` and `previews` use. They still work, Apple mi
 into the library (each screenshot is now also a placement), and `fill` keeps using them because they
 carry the checksum `diff` compares by. `creative` uses the library because the header and search slots
 exist nowhere else. Moving screenshots and previews to the library is a later change.
+
+<br>
+
+## In-app purchase text
+
+Every purchase's name and description, in every language, comes from files, the way the listing does:
+
+```
+fastlane/iap/<productId>/<lang>/display_name.txt
+fastlane/iap/<productId>/<lang>/description.txt
+```
+
+`<lang>` is a short code (`en`, `de`, `zh-Hans`), an Android spelling (`iw`, `in`, `nb`) or a store's own
+(`en-GB`, `iw-IL`). Each store's table turns it into the codes that store takes; `localeMap` (App Store) and
+`google.localeMap` (Play) override an entry, and one folder may fill several (`en: ["en-GB", "en-US"]`). The
+config's `iaps[].displayName` / `description` fill the primary language where no file does, and must agree
+with a file that does. The limits are the stores': 30 / 45 characters on the App Store, 55 / 200 on Play.
+
+```sh
+npx vydanne iap                       # DRY RUN: every product, language and field, live text beside new
+npx vydanne iap --apply               # write them to App Store Connect
+npx vydanne iap --store google        # the same for Play's one-time products
+npx vydanne iap --store google --apply
+npx vydanne diff                      # where the store differs from the files, per field
+```
+
+- **Everything is checked before the first call.** A missing or empty file, a text over the limit, a
+  folder no store has a language for, or a product the store does not have refuses the whole run with
+  every cause named, and nothing is written.
+- **App Store**: a purchase whose version is approved gets a new draft version, and the text on sale stays
+  the old one until a person submits the new version in App Store Connect. A purchase in review is refused.
+- **Google Play**: a one-time product has no review and no commit, so an applied change is live within
+  minutes. Only `listings` is sent, never a price.
+- A store language with no local file is left alone on both stores, and nothing is ever deleted.
+- `push` runs `iap` on the App Store after `fill`; an app with no purchase files and no `iaps` passes
+  straight through it. Images are not written: the Review Screenshot and the Promotional Image stay yours.
 
 <br>
 

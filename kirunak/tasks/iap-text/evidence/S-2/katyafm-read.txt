@@ -1,0 +1,10 @@
+## KatyaFM as its config stands
+problems: none
+asc app.kupalinka.katyafm.full: 20 languages: ar-SA<-ar bn-BD<-bn de-DE<-de en-GB<-config en-US<-en es-ES<-es fr-FR<-fr he<-he hi<-hi id<-id it<-it ja<-ja ko<-ko pl<-pl pt-BR<-pt ru<-ru tr<-tr uk<-uk ur-PK<-ur zh-Hans<-zh
+asc note: be (Belarusian): the App Store has no such language, so it is skipped there; it goes to Google Play
+google app.kupalinka.katyafm.full: 21 languages: ar<-ar be<-be bn-BD<-bn de-DE<-de en-GB<-config en-US<-en es-ES<-es fr-FR<-fr hi-IN<-hi id<-id it-IT<-it iw-IL<-he ja-JP<-ja ko-KR<-ko pl-PL<-pl pt-BR<-pt ru-RU<-ru tr-TR<-tr uk<-uk ur<-ur zh-CN<-zh
+## with localeMap en -> en-GB, en-US on both stores (D-5)
+problems: none
+asc app.kupalinka.katyafm.full: 20 languages: ar-SA<-ar bn-BD<-bn de-DE<-de en-GB<-en en-US<-en es-ES<-es fr-FR<-fr he<-he hi<-hi id<-id it<-it ja<-ja ko<-ko pl<-pl pt-BR<-pt ru<-ru tr<-tr uk<-uk ur-PK<-ur zh-Hans<-zh
+asc note: be (Belarusian): the App Store has no such language, so it is skipped there; it goes to Google Play
+google app.kupalinka.katyafm.full: 21 languages: ar<-ar be<-be bn-BD<-bn de-DE<-de en-GB<-en en-US<-en es-ES<-es fr-FR<-fr hi-IN<-hi id<-id it-IT<-it iw-IL<-he ja-JP<-ja ko-KR<-ko pl-PL<-pl pt-BR<-pt ru-RU<-ru tr-TR<-tr uk<-uk ur<-ur zh-CN<-zh

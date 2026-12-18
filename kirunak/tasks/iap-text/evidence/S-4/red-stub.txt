@@ -1,0 +1,205 @@
+✖ AC-1, D-6: a dry run lists each product, language and field, live text beside new, says it goes live at once, and sends only reads (81.210416ms)
+✖ AC-4: --apply writes the names and descriptions, prices stay as they were, and a second run writes nothing (12.010625ms)
+✖ AC-4: the PATCH names only the listings, on the lowercase path, and its body carries no price (20.582375ms)
+✖ E-7: a language in the store with no local files survives the patch, in its place, untouched (38.404458ms)
+✖ E-7, U-6: if Google appends the list instead of replacing it, the write is refused and nothing is lost (3.833833ms)
+✖ AC-5: a product not in the store refuses before any write, naming it (3.72125ms)
+✖ AC-5, U-9: a product the store will not read refuses before any write, naming it and the answer (5.598958ms)
+✖ AC-5: text the local check refuses stops the run before any store call (3.865333ms)
+✖ E-2: a write that fails halfway says which languages were written, and a second run writes only the rest (7.657583ms)
+✖ read back: a store that loses a language after the patch is an error naming it (3.683875ms)
+✖ the live text per product, language and field, for diff (2.869708ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 0
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1600.405041
+
+✖ failing tests:
+
+test at scripts/iap-play.test.mjs:54:1
+✖ AC-1, D-6: a dry run lists each product, language and field, live text beside new, says it goes live at once, and sends only reads (81.210416ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /IAP app\.kupalinka\.katyafm\.full \(Google Play\): 2 languages to write/. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-play.test.mjs:60:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /IAP app\.kupalinka\.katyafm\.full \(Google Play\): 2 languages to write/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/iap-play.test.mjs:72:1
+✖ AC-4: --apply writes the names and descriptions, prices stay as they were, and a second run writes nothing (12.010625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'app.kupalinka.katyafm.full de-DE',
+  -   'app.kupalinka.katyafm.full fr-FR'
+  - ]
+  
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-play.test.mjs:77:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'app.kupalinka.katyafm.full de-DE', 'app.kupalinka.katyafm.full fr-FR' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/iap-play.test.mjs:93:1
+✖ AC-4: the PATCH names only the listings, on the lowercase path, and its body carries no price (20.582375ms)
+  TypeError: Cannot read properties of undefined (reading 'method')
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-play.test.mjs:100:22)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+
+test at scripts/iap-play.test.mjs:108:1
+✖ E-7: a language in the store with no local files survives the patch, in its place, untouched (38.404458ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /es-419: on Google Play with no local file, left alone/. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-play.test.mjs:113:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /es-419: on Google Play with no local file, left alone/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/iap-play.test.mjs:121:1
+✖ E-7, U-6: if Google appends the list instead of replacing it, the write is refused and nothing is lost (3.833833ms)
+  AssertionError [ERR_ASSERTION]: [object Object]
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-play.test.mjs:125:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/iap-play.test.mjs:133:1
+✖ AC-5: a product not in the store refuses before any write, naming it (3.72125ms)
+  AssertionError [ERR_ASSERTION]: [object Object]
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-play.test.mjs:137:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/iap-play.test.mjs:143:1
+✖ AC-5, U-9: a product the store will not read refuses before any write, naming it and the answer (5.598958ms)
+  AssertionError [ERR_ASSERTION]: [object Object]
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-play.test.mjs:147:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/iap-play.test.mjs:152:1
+✖ AC-5: text the local check refuses stops the run before any store call (3.865333ms)
+  AssertionError [ERR_ASSERTION]: [object Object]
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-play.test.mjs:156:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/iap-play.test.mjs:160:1
+✖ E-2: a write that fails halfway says which languages were written, and a second run writes only the rest (7.657583ms)
+  AssertionError [ERR_ASSERTION]: [object Object]
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-play.test.mjs:168:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/iap-play.test.mjs:183:1
+✖ read back: a store that loses a language after the patch is an error naming it (3.683875ms)
+  AssertionError [ERR_ASSERTION]: [object Object]
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-play.test.mjs:190:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/iap-play.test.mjs:195:1
+✖ the live text per product, language and field, for diff (2.869708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   missing: [],
+  +   products: {},
+  -   missing: [
+  -     'app.kupalinka.no-such-product'
+  -   ],
+  -   products: {
+  -     'app.kupalinka.katyafm.full': {
+  -       'en-GB': {
+  -         description: 'Every class at any length, paid once.',
+  -         name: 'The full version'
+  -       },
+  -       'es-419': {
+  -         description: 'Cada clase, cualquier duración, un solo pago.',
+  -         name: 'La versión completa'
+  -       }
+  -     }
+  -   },
+      unreadable: {}
+    }
+  
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-play.test.mjs:199:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { products: {}, missing: [], unreadable: {} },
+    expected: { products: { 'app.kupalinka.katyafm.full': [Object] }, missing: [ 'app.kupalinka.no-such-product' ], unreadable: {} },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { green, red, yellow } from "../../util.mjs";
 import { playImages, imageLocales } from "../images.mjs";
+import { iapDiff } from "../../iap/diff.mjs";
 
 // [Play listing attribute, local metadata filename] — supply's convention under fastlane/metadata/android.
 const FIELDS = [["title", "title"], ["shortDescription", "short_description"], ["fullDescription", "full_description"]];
@@ -81,7 +82,9 @@ export async function run(config, client) {
   } finally {
     await client.deleteEdit(editId);
   }
+  // One-time products sit outside edits, so their text is read after the edit is gone (AC-7).
+  actionable += await iapDiff("google", config, client);
   console.log();
-  console.log(actionable ? yellow(`${actionable} actionable difference(s) — run \`fill --store google\` to sync`) : green("in sync — local matches Play"));
+  console.log(actionable ? yellow(`${actionable} actionable difference(s) — run \`fill --store google\` / \`iap --store google\` to sync`) : green("in sync — local matches Play"));
   return true;
 }

@@ -8,6 +8,7 @@ import { appStoreNotesFile } from "../notes.mjs";
 import { loadCatalog } from "../assetCatalog.mjs";
 import { checkCreative, compareCreative } from "../creative.mjs";
 import { placementsOn } from "../assetLibrary.mjs";
+import { iapDiff } from "../iap/diff.mjs";
 
 // [asc attribute, local metadata filename, isLongText]
 const VERSION_FIELDS = [
@@ -85,9 +86,11 @@ export async function run(config, client) {
     actionable += await mediaDiff(config, client, platform, verLocs);
     if (platform === "IOS") actionable += await creativeDiff(config, client, verLocs);
   }
+  // Purchase text belongs to the app, not to a version or platform, so it is compared once (AC-7).
+  actionable += await iapDiff("asc", config, client);
 
   console.log();
-  console.log(actionable ? yellow(`${actionable} actionable difference(s) — run \`fill\` / \`previews\` / \`creative\` to sync`) : green("in sync — local matches App Store Connect"));
+  console.log(actionable ? yellow(`${actionable} actionable difference(s) — run \`fill\` / \`previews\` / \`creative\` / \`iap\` to sync`) : green("in sync — local matches App Store Connect"));
   return true;
 }
 

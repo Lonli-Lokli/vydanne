@@ -1,6 +1,7 @@
 import { green, yellow, red } from "../util.mjs";
 import { run as prepare } from "./prepare.mjs";
 import { run as fill } from "./fill.mjs";
+import { iapStep as iap } from "./iap.mjs";
 import { run as previews } from "./previews.mjs";
 import { run as creative } from "./creative.mjs";
 import { run as ageRating } from "./ageRating.mjs";
@@ -11,7 +12,7 @@ import { run as preflight } from "./preflight.mjs";
 /**
  * The whole Apple release pipeline, in the one order that works.
  *
- * WHY A COMMAND AND NOT A PARAGRAPH. Shipping an update takes eight commands in a specific order —
+ * WHY A COMMAND AND NOT A PARAGRAPH. Shipping an update takes nine commands in a specific order —
  * `prepare` first (or nothing has a version to write into), `preflight` last (or green is measured
  * before the writes it is meant to bless) — and that ordering lived in nobody's head. The near-miss
  * that proved it: with the order forgotten, `fill` was pointed at an app whose only version was ON
@@ -42,9 +43,12 @@ import { run as preflight } from "./preflight.mjs";
  * past is an app with no editable version — the draft the later steps target does not exist until
  * `prepare` is APPLIED — so that is said up front rather than discovered as a refusal mid-run.
  */
-const STEPS = [
+export const STEPS = [
   ["prepare", prepare],
   ["fill", fill],
+  // Purchase text (kirunak vydanne/iap-text AC-6): text beside text, before the slow uploads. It needs no app
+  // version, and an app with no purchase files and no `iaps` passes straight through it without a store call.
+  ["iap", iap],
   ["previews", previews],
   // After previews, for the same reason they follow fill: placements need the localizations fill creates.
   // An app with no header or search asset passes straight through it — both slots are optional.
@@ -68,7 +72,8 @@ function resolveSkips(config) {
   return { skip: new Set(named.filter((s) => names.includes(s))), unknown };
 }
 
-export async function run(config, client) {
+/** `steps` is for the tests, which run the real sequencer over stand-in steps; bin passes none. */
+export async function run(config, client, _credentials, { steps = STEPS } = {}) {
   await client.findApp(config.bundleId);
   const { skip, unknown } = resolveSkips(config);
   if (unknown.length) {
@@ -94,7 +99,7 @@ export async function run(config, client) {
   }
 
   const skipped = [];
-  for (const [name, step] of STEPS) {
+  for (const [name, step] of steps) {
     if (skip.has(name)) {
       console.log(yellow(`\n▸ push: ${name} — SKIPPED (--skip)`));
       skipped.push(name);

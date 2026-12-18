@@ -1,0 +1,90 @@
+{
+  "name": "asc-iap",
+  "method": "GET",
+  "path": "/v2/inAppPurchases/IAP-1",
+  "status": 200,
+  "body": {
+    "data": {
+      "type": "inAppPurchases",
+      "id": "IAP-1",
+      "attributes": {
+        "name": "The full version",
+        "productId": "app.kupalinka.katyafm.full",
+        "inAppPurchaseType": "NON_CONSUMABLE",
+        "state": "APPROVED",
+        "reviewNote": "A non-consumable that opens every class length. Without it every class type plays, each session up to 10 minutes. Quickest way to it: open Settings (the gear at the top right) and tap Get the full version. Or on Home tap Length, choose 1 h (or any length over 10 minutes), then Get the full version. Restore purchases is on the same screen and in Settings. No account is needed; test it in the StoreKit sandbox.",
+        "familySharable": false,
+        "contentHosting": false
+      },
+      "relationships": {
+        "inAppPurchaseLocalizations": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/IAP-1/relationships/inAppPurchaseLocalizations",
+            "related": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/IAP-1/inAppPurchaseLocalizations"
+          }
+        },
+        "pricePoints": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/IAP-1/relationships/pricePoints",
+            "related": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/IAP-1/pricePoints"
+          }
+        },
+        "content": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/IAP-1/relationships/content",
+            "related": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/IAP-1/content"
+          }
+        },
+        "appStoreReviewScreenshot": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/IAP-1/relationships/appStoreReviewScreenshot",
+            "related": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/IAP-1/appStoreReviewScreenshot"
+          }
+        },
+        "promotedPurchase": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/IAP-1/relationships/promotedPurchase",
+            "related": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/IAP-1/promotedPurchase"
+          }
+        },
+        "iapPriceSchedule": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/IAP-1/relationships/iapPriceSchedule",
+            "related": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/IAP-1/iapPriceSchedule"
+          }
+        },
+        "inAppPurchaseAvailability": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/IAP-1/relationships/inAppPurchaseAvailability",
+            "related": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/IAP-1/inAppPurchaseAvailability"
+          }
+        },
+        "images": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/IAP-1/relationships/images",
+            "related": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/IAP-1/images"
+          }
+        },
+        "offerCodes": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/IAP-1/relationships/offerCodes",
+            "related": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/IAP-1/offerCodes"
+          }
+        },
+        "versions": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/IAP-1/relationships/versions",
+            "related": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/IAP-1/versions"
+          }
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/IAP-1"
+      }
+    },
+    "links": {
+      "self": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/IAP-1"
+    }
+  },
+  "recorded": "2026-12-18"
+}

@@ -1,0 +1,69 @@
+{
+  "name": "asc-version-VER-1",
+  "method": "GET",
+  "path": "/v1/inAppPurchaseVersions/VER-1?include=localizations",
+  "status": 200,
+  "body": {
+    "data": {
+      "type": "inAppPurchaseVersions",
+      "id": "VER-1",
+      "attributes": {
+        "version": 1,
+        "state": "APPROVED"
+      },
+      "relationships": {
+        "image": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/inAppPurchaseVersions/VER-1/relationships/image",
+            "related": "https://api.appstoreconnect.apple.com/v1/inAppPurchaseVersions/VER-1/image"
+          }
+        },
+        "images": {
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/inAppPurchaseVersions/VER-1/relationships/images",
+            "related": "https://api.appstoreconnect.apple.com/v1/inAppPurchaseVersions/VER-1/images"
+          }
+        },
+        "localizations": {
+          "meta": {
+            "paging": {
+              "total": 1,
+              "limit": 10
+            }
+          },
+          "data": [
+            {
+              "type": "inAppPurchaseLocalizations",
+              "id": "LOC-1"
+            }
+          ],
+          "links": {
+            "self": "https://api.appstoreconnect.apple.com/v1/inAppPurchaseVersions/VER-1/relationships/localizations",
+            "related": "https://api.appstoreconnect.apple.com/v1/inAppPurchaseVersions/VER-1/localizations"
+          }
+        }
+      },
+      "links": {
+        "self": "https://api.appstoreconnect.apple.com/v1/inAppPurchaseVersions/VER-1"
+      }
+    },
+    "included": [
+      {
+        "type": "inAppPurchaseLocalizations",
+        "id": "LOC-1",
+        "attributes": {
+          "name": "The full version",
+          "locale": "en-GB",
+          "description": "Every class at any length, paid once."
+        },
+        "links": {
+          "self": "https://api.appstoreconnect.apple.com/v2/inAppPurchaseLocalizations/LOC-1"
+        }
+      }
+    ],
+    "links": {
+      "self": "https://api.appstoreconnect.apple.com/v1/inAppPurchaseVersions/VER-1?include=localizations"
+    }
+  },
+  "recorded": "2026-12-18"
+}

@@ -1,0 +1,51 @@
+{
+  "name": "asc-iap-versions",
+  "method": "GET",
+  "path": "/v2/inAppPurchases/IAP-1/versions?limit=50",
+  "status": 200,
+  "body": {
+    "data": [
+      {
+        "type": "inAppPurchaseVersions",
+        "id": "VER-1",
+        "attributes": {
+          "version": 1,
+          "state": "APPROVED"
+        },
+        "relationships": {
+          "image": {
+            "links": {
+              "self": "https://api.appstoreconnect.apple.com/v1/inAppPurchaseVersions/VER-1/relationships/image",
+              "related": "https://api.appstoreconnect.apple.com/v1/inAppPurchaseVersions/VER-1/image"
+            }
+          },
+          "images": {
+            "links": {
+              "self": "https://api.appstoreconnect.apple.com/v1/inAppPurchaseVersions/VER-1/relationships/images",
+              "related": "https://api.appstoreconnect.apple.com/v1/inAppPurchaseVersions/VER-1/images"
+            }
+          },
+          "localizations": {
+            "links": {
+              "self": "https://api.appstoreconnect.apple.com/v1/inAppPurchaseVersions/VER-1/relationships/localizations",
+              "related": "https://api.appstoreconnect.apple.com/v1/inAppPurchaseVersions/VER-1/localizations"
+            }
+          }
+        },
+        "links": {
+          "self": "https://api.appstoreconnect.apple.com/v1/inAppPurchaseVersions/VER-1"
+        }
+      }
+    ],
+    "links": {
+      "self": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/IAP-1/versions?limit=50"
+    },
+    "meta": {
+      "paging": {
+        "total": 1,
+        "limit": 50
+      }
+    }
+  },
+  "recorded": "2026-12-18"
+}

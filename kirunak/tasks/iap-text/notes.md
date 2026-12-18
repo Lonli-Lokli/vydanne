@@ -41,3 +41,12 @@ Questions:
 - PlayClient's dry run gates only the edit's commit; one-time products are outside edits, so the iap writer needs its own dry-run guard (src/play/client.mjs).
 - gulnya's voice readers already read fastlane/iap (tools/voice/readers.mjs:77-80); the gate's SHIPS list lacks `iap` (tools/voice/gate.mjs:27).
 - Niva, Uharu, Asilak and Vinto have purchase text only in their config's `iaps`, in English; only KatyaFM has fastlane/iap.
+
+## S-9: who pushes (owner 2026-12-18)
+- dia-olka, the only GitHub account on this Mac, has pull-only access to Lonli-Lokli/vydanne (checked with
+  `gh api repos/Lonli-Lokli/vydanne`). Asked: (a) log gh in as Lonli-Lokli here, (b) give dia-olka write access,
+  or (c) the owner pushes master and creates the v1.7.0 release from a machine logged in as Lonli-Lokli, and S-9 only
+  watches the run and checks npm. The owner answered: "C".
+- 2026-12-18, the owner: "I pushed and released myself". Seen by the session: origin/master 2ceec0e (release: v1.7.0)
+  holds local master; release v1.7.0 published 14:56:25Z; the publish run succeeded; npm's registry has 1.7.0 as
+  `latest` since 15:01:07Z. S-9 has only its evidence left to write.

@@ -1,0 +1,33 @@
+{
+  "name": "asc-iaps-all",
+  "method": "GET",
+  "path": "/v1/apps/APP-1/inAppPurchasesV2?limit=200&fields[inAppPurchases]=name,productId,inAppPurchaseType,state",
+  "status": 200,
+  "body": {
+    "data": [
+      {
+        "type": "inAppPurchases",
+        "id": "IAP-1",
+        "attributes": {
+          "name": "The full version",
+          "productId": "app.kupalinka.katyafm.full",
+          "inAppPurchaseType": "NON_CONSUMABLE",
+          "state": "APPROVED"
+        },
+        "links": {
+          "self": "https://api.appstoreconnect.apple.com/v2/inAppPurchases/IAP-1"
+        }
+      }
+    ],
+    "links": {
+      "self": "https://api.appstoreconnect.apple.com/v1/apps/APP-1/inAppPurchasesV2?fields%5BinAppPurchases%5D=productId%2Cname%2Cstate%2CinAppPurchaseType&limit=200"
+    },
+    "meta": {
+      "paging": {
+        "total": 1,
+        "limit": 200
+      }
+    }
+  },
+  "recorded": "2026-12-18"
+}

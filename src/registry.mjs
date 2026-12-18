@@ -3,7 +3,8 @@
 // documented in README/SKILL and typed in types/index.d.ts. Add a command here → the guards force it into
 // the docs + types before publish.
 //
-//   name -> { mod: <file in src/commands>, client: needs an ASC client, writes: mutates the STORE }
+//   name -> { mod: <file in src/commands>, client: needs an ASC client, writes: mutates the STORE,
+//             localWith: an environment variable that turns the command into local work, with no client }
 //
 // `writes` is what makes a command dry-run unless `--apply` is passed, so it is a safety declaration, not
 // a label: mark a new command `writes: true` the moment it can change anything on the store side. It means
@@ -14,7 +15,7 @@ export const COMMANDS = {
   // listing order: on an app with a version already on sale, `fill` has nothing valid to target
   // until this has run once.
   prepare: { mod: "prepare", client: true, writes: true },
-  // The pipeline in its one working order — prepare → fill → previews → creative → age-rating →
+  // The pipeline in its one working order — prepare → fill → iap → previews → creative → age-rating →
   // review-contact → accessibility → preflight — because that order lived in nobody's head, and a release nearly got
   // written to a live listing while everyone re-derived it. Stops at the first failure; never submits.
   push: { mod: "push", client: true, writes: true },
@@ -28,7 +29,9 @@ export const COMMANDS = {
   // The iOS 27 product page header and search results asset, through the App Asset Library — the only
   // part of the API those two slots exist in. Optional, per localization, and a no-op without local files.
   creative: { mod: "creative", client: true, writes: true },
-  iap: { mod: "iap", client: false },
+  // In-app purchase names and descriptions, from fastlane/iap/<productId>/<lang>/ (kirunak vydanne/iap-text).
+  // VYDANNE_FLATTEN=<png> keeps its old local job (an RGB review screenshot), which needs no credentials.
+  iap: { mod: "iap", client: true, writes: true, localWith: "VYDANNE_FLATTEN" },
   compliance: { mod: "compliance", client: false },
   // Maps zdymak's output layout onto the folders `fill` reads. Local files only (like privacy and
   // compliance above), so it is not marked `writes` — it has its own `--dry-run` instead.
@@ -52,7 +55,8 @@ export const COMMANDS = {
 };
 
 // Commands available for `--store google` (Google Play). Same names as the Apple ones, different backend
-// (src/play/commands/). Store-specific commands (Apple accessibility/iap; Play data-safety) aren't shared.
+// (src/play/commands/). Store-specific commands (Apple accessibility; Play data-safety) aren't shared.
+// `outsideEdit` marks a command whose writes do not go through an Edit, so a dry run is its own guard's.
 export const PLAY_COMMANDS = {
   inspect: { mod: "inspect" },
   releases: { mod: "releases" },
@@ -60,6 +64,8 @@ export const PLAY_COMMANDS = {
   diff: { mod: "diff" },
   fill: { mod: "fill", writes: true },
   prerelease: { mod: "prerelease", writes: true },
+  // One-time products are written outside edits; runPlayIap sends only GETs until --apply.
+  iap: { mod: "iap", writes: true, outsideEdit: true },
 };
 
 // Full public command surface (the module-dispatched ones above + the three handled inline in bin/).

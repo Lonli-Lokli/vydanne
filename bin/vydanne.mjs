@@ -97,18 +97,30 @@ try {
       // Play needs no request-level gate: every mutation happens inside an Edit, and an Edit that is never
       // committed changes nothing. So a dry run here VALIDATES for real against Google, then discards.
       const client = await PlayClient.create({ keyPath: cfg.google.serviceAccountKey, packageName: cfg.google.packageName, dryRun });
-      if (dryRun) console.log(yellow(`DRY RUN — '${cmd} --store google' validates against Play and discards the edit. Add --apply to commit.`));
+      if (dryRun) {
+        console.log(yellow(spec.outsideEdit
+          ? `DRY RUN — '${cmd} --store google' only reads Play and sends no write. Add --apply to write.`
+          : `DRY RUN — '${cmd} --store google' validates against Play and discards the edit. Add --apply to commit.`));
+      }
       const { run } = await import(`../src/play/commands/${spec.mod}.mjs`);
-      return { ok: (await run(cfg, client, language)) !== false, planned: [] };
+      const ok = await run(cfg, client, language);
+      // Outside an edit there is nothing to discard, so the count of what was withheld is the report.
+      if (dryRun && spec.outsideEdit) {
+        const n = client.planned?.length ?? 0;
+        console.log(yellow(n ? `DRY RUN — ${n} Play write(s) withheld. Re-run with --apply to perform them.` : "DRY RUN — nothing to write; Play already matches local."));
+      }
+      return { ok: ok !== false, planned: client.planned ?? [] };
     }, { dryRun, writes: Boolean(spec.writes) });
     if (result?.ok === false) process.exit(1);
   } else if (COMMANDS[cmd]) {
     const cfg = await loadConfig(cfgPath);
     const spec = COMMANDS[cmd];
     const { run } = await import(`../src/commands/${spec.mod}.mjs`);
-    const dryRun = Boolean(spec.writes) && !apply;
+    // A command with `localWith` set in the environment does local work only: no client, nothing to withhold.
+    const local = Boolean(spec.localWith && process.env[spec.localWith]);
+    const dryRun = Boolean(spec.writes) && !apply && !local;
     const result = await through(cfg, async () => {
-      const client = spec.client ? new Client({ keyId: cfg.keyId, issuerId: cfg.issuerId, keyPath: cfg.keyPath, keyContent: cfg.keyContent, dryRun }) : null;
+      const client = spec.client && !local ? new Client({ keyId: cfg.keyId, issuerId: cfg.issuerId, keyPath: cfg.keyPath, keyContent: cfg.keyContent, dryRun }) : null;
       if (dryRun) console.log(yellow(`DRY RUN — '${cmd}' will not change App Store Connect. Add --apply to write.`));
       // altool authenticates on its own rather than through our JWT, so it needs the raw ids.
       const ok = await run(cfg, client, spec.credentials ? { keyId: cfg.keyId, issuerId: cfg.issuerId } : undefined);
@@ -144,8 +156,8 @@ usage: vydanne <command> [--apply] [--config vydanne.config.mjs]
                   Run this FIRST on an app that already has a version on sale — until it has,
                   there is no draft for \`fill\` to write into. Never submits; VYDANNE_VERSION=<x>
                   to name the version instead of reading it off the newest build.
-✎ push            the whole pipeline, in order: prepare → fill → previews → creative → age-rating →
-                  review-contact → accessibility → preflight. Stops at the first failure.
+✎ push            the whole pipeline, in order: prepare → fill → iap → previews → creative →
+                  age-rating → review-contact → accessibility → preflight. Stops at the first failure.
                   --skip <step>[,<step>] drops steps that don't apply (prepare/preflight can't be
                   skipped); every skip is reported again at the end, so green still means green.
                   Ends at a green preflight — Add to Review + Submit stay yours, in the web UI.
@@ -167,7 +179,12 @@ usage: vydanne <command> [--apply] [--config vydanne.config.mjs]
                   <creative.dir>/<locale>/header.* and search.* (default fastlane/creative):
                   checked against Apple's live catalog, uploaded once into the Asset Library,
                   placed per localization. Optional; nothing to do without the files.
-  iap             validate IAP fields; VYDANNE_FLATTEN=<png> flattens a screenshot to RGB
+✎ iap             in-app purchase names and descriptions, every language, from
+                  fastlane/iap/<productId>/<lang>/display_name.txt + description.txt (or the config's
+                  iaps): checked against the store's limits, then each product, language and field
+                  is listed, live text beside new. App Store: fills the draft version or makes one.
+                  --store google: Play's one-time products, live at once with no review.
+                  VYDANNE_FLATTEN=<png> instead flattens a review screenshot to RGB (no store call).
   compliance      generate the US encryption self-classification PDF
   bridge          map zdymak's store-assets output onto the folders \`fill\` and \`creative\` read
                   (locale codes, device prefixes, the Duo set, header/search, Play paths). Local
@@ -177,7 +194,8 @@ usage: vydanne <command> [--apply] [--config vydanne.config.mjs]
                   and whether that commit is tagged. --store google: what each track serves
 ✎ withdraw        take a version back OUT of App Store review so it can be fixed. Refuses a
                   LIVE version, the way --store google refuses the production track
-  diff            show what differs between local (metadata/screenshots/previews) and ASC
+  diff            show what differs between local (metadata/screenshots/previews/purchase text) and
+                  ASC; --store google: and Play
   preflight       verify submission-completeness (the gotcha checker)
 ✎ prerelease      upload the build for testers — .ipa to TestFlight (internal groups only),
                   or --store google: the .aab to a closed track. Refuses production/review.

@@ -1,30 +1,27 @@
 import sharp from "sharp";
-import { green, yellow, red } from "../util.mjs";
-import { IAP_LIMITS } from "../iap/codes.mjs";
+import { green } from "../util.mjs";
+import { runAscIap } from "../iap/asc.mjs";
+import { iapCommand } from "../iap/command.mjs";
 
-const { name: NAME, description: DESC } = IAP_LIMITS.asc;
-
-// Validate IAP fields (Display Name <=30, Description <=45) + remind of the two image slots. Optional:
-// VYDANNE_FLATTEN=<png> flattens a screenshot to RGB (sim captures are RGBA → ASC rejects them).
-export async function run(config) {
+// In-app purchase text on the App Store (kirunak vydanne/iap-text): every product's name and description, in
+// every language with files under fastlane/iap/<productId>/<lang>/ (or the config's `iaps`), checked against
+// Apple's limits before any call, then written. A dry run until --apply, like every store command: it lists
+// each product, language and field, live text beside new, and sends only reads. `--store google` is
+// src/play/commands/iap.mjs. `push` runs `iapStep`.
+//
+// VYDANNE_FLATTEN=<png> still flattens a screenshot to RGB (sim captures are RGBA, and ASC rejects them for the
+// Review Screenshot); it touches no store, so bin builds no client for it (registry `localWith`).
+export async function run(config, client, _credentials, opts = {}) {
   if (process.env.VYDANNE_FLATTEN) return flatten(process.env.VYDANNE_FLATTEN);
-  const iaps = config.iaps || [];
-  if (!iaps.length) { console.log(yellow("no iaps in config")); return true; }
-  let ok = true;
-  for (const i of iaps) {
-    const dn = (i.displayName || "").length, de = (i.description || "").length;
-    const bad = [];
-    if (dn > NAME.max) bad.push(`display_name ${dn}>${NAME.max}`);
-    if (de > DESC.max) bad.push(`description ${de}>${DESC.max}`);
-    if (bad.length) ok = false;
-    console.log(`IAP ${i.productId} (${i.type}) ${i.price}`);
-    console.log(`  Display Name (<=${NAME.max}): ${dn}  ${bad.length ? red(bad.join(", ")) : green("ok")}`);
-    console.log(`  Description  (<=${DESC.max}): ${de}`);
-    console.log(`  Review note: ${(i.reviewNote || "").slice(0, 120)}`);
-  }
-  console.log(yellow("Two image slots: Review Screenshot (tall, required, RGB) + Promotional Image (1024x1024, optional — from zdymak)."));
-  return ok;
+  return iapStep(config, client, opts);
 }
+
+/** `iap` as a step of `push`: the same writer on the same client, never the flatten branch. */
+export function iapStep(config, client, opts = {}) {
+  return iapCommand(runAscIap, config, client, opts, { note: IMAGES });
+}
+
+const IMAGES = "Images are not written by `iap`: the Review Screenshot (tall, required, RGB; VYDANNE_FLATTEN=<png> makes one) and the Promotional Image (1024x1024, optional, from zdymak).";
 
 async function flatten(input) {
   const out = input.replace(/(\.\w+)?$/, "-iap.png");

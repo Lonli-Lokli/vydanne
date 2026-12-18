@@ -1,0 +1,19 @@
+{
+  "base": "b2ba580",
+  "amendment": null,
+  "head": "7b7833e",
+  "repos": [
+    {
+      "name": "gulnya",
+      "root": "~/sources/gulnya",
+      "ref": "master",
+      "base": "fb4b7ec7d",
+      "head": "1f8cd45d8",
+      "files": [
+        "tools/voice/gate.mjs",
+        "tools/voice/gate.test.mjs"
+      ]
+    }
+  ],
+  "last": null
+}

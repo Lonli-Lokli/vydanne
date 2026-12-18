@@ -1,0 +1,5 @@
+2026-12-18 13:48 S-1 started (opus high, session 6f848336-1817-43c3-bc71-f07765248031)
+2026-12-18 13:55 S-1 failed: kirunak stopped the step: vydanne/iap-text S-1: its folder holds 1 file(s) that are no record of the step and that git does not ignore: move each into evidence/, add a rule for it to kirunak/tasks/.gitignore, or delete it: kirunak/tasks/iap-text/steps/S-1/record.mjs
+2026-12-18 13:56 S-1 started (opus high, session 95d5daaf-30f8-4362-b8b4-504ad7b90fef)
+2026-12-18 13:57 S-2 started (opus high, session aa5cd4d8-f3cc-439f-8242-5ae8d563e06e)
+2026-12-18 13:57 S-1 finished

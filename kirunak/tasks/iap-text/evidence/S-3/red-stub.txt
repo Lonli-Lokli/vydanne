@@ -1,0 +1,248 @@
+✖ AC-1: a dry run lists each product, language and field, live text beside new, and sends only reads (4.7635ms)
+✖ AC-2: --apply writes every language, and a second run writes nothing (3.06625ms)
+✖ AC-2: a run whose text matches the store makes no version (1.864417ms)
+✖ AC-3: an approved purchase gets its text in a new draft version, and the run says the old text stays on sale (1.445333ms)
+✖ AC-3: a draft version is filled, and no second version is made (1.56ms)
+✖ AC-5: a product not in the store refuses before any write, naming it (the recorded empty answer) (2.035208ms)
+✖ AC-5: text outside the limit refuses before any store call (1.248833ms)
+✖ E-1: a purchase in review refuses the whole run, naming it, before any write (2.467209ms)
+✖ E-2: a write that fails halfway names the languages written, and a second run writes only the rest (1.830709ms)
+✖ E-6: Belarusian is skipped on the App Store with a line saying so (1.495667ms)
+✖ E-7: a language in the store with no local file is left alone, never deleted (1.358542ms)
+✖ the live text per product, language and field, for diff (S-5), read with GETs only (0.659541ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 0
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 117.545208
+
+✖ failing tests:
+
+test at scripts/iap-asc.test.mjs:44:1
+✖ AC-1: a dry run lists each product, language and field, live text beside new, and sends only reads (4.7635ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /IAP app\.kupalinka\.katyafm\.full \(App Store\): version 1 is APPROVED, so a new draft version/. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-asc.test.mjs:50:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /IAP app\.kupalinka\.katyafm\.full \(App Store\): version 1 is APPROVED, so a new draft version/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/iap-asc.test.mjs:63:1
+✖ AC-2: --apply writes every language, and a second run writes nothing (3.06625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'app.kupalinka.katyafm.full de-DE',
+  -   'app.kupalinka.katyafm.full fr-FR'
+  - ]
+  
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-asc.test.mjs:68:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'app.kupalinka.katyafm.full de-DE', 'app.kupalinka.katyafm.full fr-FR' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/iap-asc.test.mjs:82:1
+✖ AC-2: a run whose text matches the store makes no version (1.864417ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /IAP app\.kupalinka\.katyafm\.full \(App Store\): nothing to change/. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-asc.test.mjs:88:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /IAP app\.kupalinka\.katyafm\.full \(App Store\): nothing to change/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/iap-asc.test.mjs:91:1
+✖ AC-3: an approved purchase gets its text in a new draft version, and the run says the old text stays on sale (1.445333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'POST /v1/inAppPurchaseVersions',
+  -   'PATCH /v2/inAppPurchaseLocalizations/LOC-3'
+  - ]
+  
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-asc.test.mjs:96:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'POST /v1/inAppPurchaseVersions', 'PATCH /v2/inAppPurchaseLocalizations/LOC-3' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/iap-asc.test.mjs:104:1
+✖ AC-3: a draft version is filled, and no second version is made (1.56ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'POST /v2/inAppPurchaseLocalizations'
+  - ]
+  
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-asc.test.mjs:108:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'POST /v2/inAppPurchaseLocalizations' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/iap-asc.test.mjs:113:1
+✖ AC-5: a product not in the store refuses before any write, naming it (the recorded empty answer) (2.035208ms)
+  AssertionError [ERR_ASSERTION]: [object Object]
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-asc.test.mjs:117:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/iap-asc.test.mjs:122:1
+✖ AC-5: text outside the limit refuses before any store call (1.248833ms)
+  AssertionError [ERR_ASSERTION]: [object Object]
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-asc.test.mjs:125:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/iap-asc.test.mjs:129:1
+✖ E-1: a purchase in review refuses the whole run, naming it, before any write (2.467209ms)
+  AssertionError [ERR_ASSERTION]: [object Object]
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-asc.test.mjs:139:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/iap-asc.test.mjs:147:1
+✖ E-2: a write that fails halfway names the languages written, and a second run writes only the rest (1.830709ms)
+  AssertionError [ERR_ASSERTION]: [object Object]
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-asc.test.mjs:152:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/iap-asc.test.mjs:167:1
+✖ E-6: Belarusian is skipped on the App Store with a line saying so (1.495667ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /be \(Belarusian\): the App Store has no such language, so it is skipped there; it goes to Google Play/. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-asc.test.mjs:171:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /be \(Belarusian\): the App Store has no such language, so it is skipped there; it goes to Google Play/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/iap-asc.test.mjs:175:1
+✖ E-7: a language in the store with no local file is left alone, never deleted (1.358542ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /en-AU: in the App Store with no local file, left alone/. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-asc.test.mjs:179:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /en-AU: in the App Store with no local file, left alone/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/iap-asc.test.mjs:188:1
+✖ the live text per product, language and field, for diff (S-5), read with GETs only (0.659541ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + {}
+  - {
+  -   missing: [
+  -     'app.kupalinka.no-such-product'
+  -   ],
+  -   products: {
+  -     'app.kupalinka.katyafm.full': {
+  -       'en-GB': {
+  -         description: 'Every class at any length, paid once.',
+  -         name: 'The full version'
+  -       }
+  -     }
+  -   },
+  -   versions: {
+  -     'app.kupalinka.katyafm.full': {
+  -       state: 'APPROVED',
+  -       version: 1
+  -     }
+  -   }
+  - }
+  
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-asc.test.mjs:192:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: {},
+    expected: { products: { 'app.kupalinka.katyafm.full': [Object] }, versions: { 'app.kupalinka.katyafm.full': [Object] }, missing: [ 'app.kupalinka.no-such-product' ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

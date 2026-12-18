@@ -1,0 +1,65 @@
+[33mbe (Belarusian): the App Store has no such language, so it is skipped there; it goes to Google Play[0m
+IAP app.kupalinka.katyafm.full (App Store): version 1 is APPROVED, so a new draft version
+  ar-SA name: (none) -> "النسخة الكاملة" (new language)
+  ar-SA description: (none) -> "كل جلسة بأي مدة، والدفع مرة واحدة." (new language)
+  bn-BD name: (none) -> "পূর্ণ সংস্করণ" (new language)
+  bn-BD description: (none) -> "যেকোনো সময়কালে প্রতিটি ক্লাস, দাম একবারই।" (new language)
+  de-DE name: (none) -> "Die Vollversion" (new language)
+  de-DE description: (none) -> "Jeder Kurs in jeder Dauer, einmal bezahlt." (new language)
+  en-US name: (none) -> "The full version" (new language)
+  en-US description: (none) -> "Every class at any length, paid once." (new language)
+  es-ES name: (none) -> "Versión completa" (new language)
+  es-ES description: (none) -> "Todas las clases y duraciones, un solo pago." (new language)
+  fr-FR name: (none) -> "La version complète" (new language)
+  fr-FR description: (none) -> "Chaque séance, toute durée, un seul achat." (new language)
+  he name: (none) -> "הגרסה המלאה" (new language)
+  he description: (none) -> "כל שיעור בכל משך, משלמים פעם אחת." (new language)
+  hi name: (none) -> "फ़ुल वर्ज़न" (new language)
+  hi description: (none) -> "हर क्लास किसी भी अवधि की, भुगतान एक बार।" (new language)
+  id name: (none) -> "Versi lengkap" (new language)
+  id description: (none) -> "Semua kelas, durasi apa pun, sekali bayar." (new language)
+  it name: (none) -> "La versione completa" (new language)
+  it description: (none) -> "Ogni lezione, ogni durata. Paghi una volta." (new language)
+  ja name: (none) -> "フルバージョン" (new language)
+  ja description: (none) -> "どのクラスも好きな長さで。お支払いは1回だけ。" (new language)
+  ko name: (none) -> "풀 버전" (new language)
+  ko description: (none) -> "모든 수업을 원하는 길이로, 한 번만 결제해요." (new language)
+  pl name: (none) -> "Pełna wersja" (new language)
+  pl description: (none) -> "Każde zajęcia, dowolna długość, płatne raz." (new language)
+  pt-BR name: (none) -> "A versão completa" (new language)
+  pt-BR description: (none) -> "Todas as aulas e durações, num só pagamento." (new language)
+  ru name: (none) -> "Полная версия" (new language)
+  ru description: (none) -> "Все занятия любой длины, оплата один раз." (new language)
+  tr name: (none) -> "Tam sürüm" (new language)
+  tr description: (none) -> "Her seans her uzunlukta. Bir kez ödenir." (new language)
+  uk name: (none) -> "Повна версія" (new language)
+  uk description: (none) -> "Заняття будь-якої тривалості, одна оплата." (new language)
+  ur-PK name: (none) -> "مکمل ورژن" (new language)
+  ur-PK description: (none) -> "ہر کلاس کسی بھی دورانیے کی، ایک بار ادائیگی۔" (new language)
+  zh-Hans name: (none) -> "完整版" (new language)
+  zh-Hans description: (none) -> "每节课可选任意时长，只需付费一次。" (new language)
+[33m      would POST /v1/inAppPurchaseVersions[0m
+[33m      would POST /v2/inAppPurchaseLocalizations — locale, name, description[0m
+[33m      would POST /v2/inAppPurchaseLocalizations — locale, name, description[0m
+[33m      would POST /v2/inAppPurchaseLocalizations — locale, name, description[0m
+[33m      would POST /v2/inAppPurchaseLocalizations — locale, name, description[0m
+[33m      would POST /v2/inAppPurchaseLocalizations — locale, name, description[0m
+[33m      would POST /v2/inAppPurchaseLocalizations — locale, name, description[0m
+[33m      would POST /v2/inAppPurchaseLocalizations — locale, name, description[0m
+[33m      would POST /v2/inAppPurchaseLocalizations — locale, name, description[0m
+[33m      would POST /v2/inAppPurchaseLocalizations — locale, name, description[0m
+[33m      would POST /v2/inAppPurchaseLocalizations — locale, name, description[0m
+[33m      would POST /v2/inAppPurchaseLocalizations — locale, name, description[0m
+[33m      would POST /v2/inAppPurchaseLocalizations — locale, name, description[0m
+[33m      would POST /v2/inAppPurchaseLocalizations — locale, name, description[0m
+[33m      would POST /v2/inAppPurchaseLocalizations — locale, name, description[0m
+[33m      would POST /v2/inAppPurchaseLocalizations — locale, name, description[0m
+[33m      would POST /v2/inAppPurchaseLocalizations — locale, name, description[0m
+[33m      would POST /v2/inAppPurchaseLocalizations — locale, name, description[0m
+[33m      would POST /v2/inAppPurchaseLocalizations — locale, name, description[0m
+[33m      would POST /v2/inAppPurchaseLocalizations — locale, name, description[0m
+[33m  app.kupalinka.katyafm.full: the text on sale stays version 1's until a person submits the new version in App Store Connect (once --apply makes it)[0m
+plans: app.kupalinka.katyafm.full new (19 languages)
+planned writes withheld: 20
+live: {"products":{"app.kupalinka.katyafm.full":{"en-GB":{"name":"The full version","description":"Every class at any length, paid once."}}},"versions":{"app.kupalinka.katyafm.full":{"version":1,"state":"APPROVED"}},"missing":[]}
+requests sent: 5, all GET: true

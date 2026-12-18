@@ -1,0 +1,32 @@
+✖ E-2: a failure names the later products' languages as left too (35.012208ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 119.77675
+
+✖ failing tests:
+
+test at scripts/iap-asc.test.mjs:200:1
+✖ E-2: a failure names the later products' languages as left too (35.012208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'app.kupalinka.katyafm.full de-DE',
+  -   'app.kupalinka.katyafm.tip en-GB'
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-asc.test.mjs:209:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'app.kupalinka.katyafm.full de-DE' ],
+    expected: [ 'app.kupalinka.katyafm.full de-DE', 'app.kupalinka.katyafm.tip en-GB' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,362 @@
+
+> vydanne@1.5.0 verify
+> npm run check:docs && npm run check:types && npm run check:config && npm run check:middleware && npm run check:release && npm run check:tracks && npm run check:notes && npm run check:duo && npm run check:creative && npm run check:screenshots && npm run check:play-images && npm run check:play-lang && npm run check:iap-local && npm run check:iap-asc && npm run check:bridge && npm run check:previews && npm run check:build-id && npm run check:held-build && npm run check:build-commit && npm run check:age-rating
+
+
+> vydanne@1.5.0 check:docs
+> node scripts/check-docs.mjs
+
+✓ docs in sync — 26 config fields + 22 commands documented, and all 22 listed in --help.
+
+> vydanne@1.5.0 check:types
+> tsc --noEmit -p tsconfig.json && node scripts/check-types.mjs
+
+✓ types in sync — 26 config fields + 22 commands all declared.
+
+> vydanne@1.5.0 check:config
+> node scripts/check-config.mjs
+
+✓ config in sync — 25 keys loaded (raw-only: asc).
+
+> vydanne@1.5.0 check:middleware
+> node --test scripts/middleware.test.mjs
+
+✔ no middleware: the command runs and its result comes back (0.801ms)
+✔ entries wrap the command first-outermost, and see the result on the way out (1.433292ms)
+✔ an entry that returns nothing keeps the command result; one that returns a value replaces it (0.151625ms)
+✔ ctx.fail refuses before the command runs, naming the entry and the reason (0.382ms)
+✔ commands and stores filters: an entry that does not match is skipped entirely (0.221708ms)
+✔ a string is accepted wherever a list of names is (0.085708ms)
+✔ a tool with no stores (zdymak) is not filtered out by a stores list (0.112ms)
+✔ not calling next() skips the command, and says so (0.178875ms)
+✔ calling next() twice is an error, not a second run (0.153125ms)
+✔ the context is shared, so a change made on the way in is seen by the command (0.203375ms)
+✔ a thrown error from an entry propagates untouched (0.142ms)
+✔ after next() the log prefix is the outer entry again, not the inner one (0.157791ms)
+✔ config validation: bad shapes fail at load with the entry named (0.184375ms)
+✔ names: a function uses its own name, else its position (0.083042ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63.188583
+
+> vydanne@1.5.0 check:release
+> node --test scripts/release-from-tag.test.mjs
+
+✔ a release tag is the version, with or without the v (1.7575ms)
+✔ a prerelease goes to the next dist-tag so npm install never picks it up (0.107125ms)
+✔ anything that is not a version stops the release (0.399291ms)
+✔ the CLI sets package.json from the tag and prints the workflow outputs (214.727625ms)
+✔ --dry-run validates and prints but changes nothing (49.3975ms)
+✔ the CLI refuses a tag that is not a version, with a GitHub error annotation and a non-zero exit (52.117291ms)
+✔ no tag is a usage error (44.945292ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 435.704042
+
+> vydanne@1.5.0 check:tracks
+> node --test scripts/tracks.test.mjs
+
+✔ one name, a comma list or an array, trimmed and without repeats (0.842291ms)
+✔ two tracks: one edit, one upload, the same release on each, one commit, notes archived once (3.389542ms)
+✔ VYDANNE_TRACK takes a comma list, and overrides the config (2.276542ms)
+✔ a track that fails leaves every track untouched: no commit, the edit deleted, next.txt kept (1.693959ms)
+✔ production anywhere in the list is refused before any edit opens (1.013583ms)
+✔ a dry run writes both tracks into the edit, then discards it and archives nothing (1.765542ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 87.281417
+
+> vydanne@1.5.0 check:notes
+> node --test scripts/notes.test.mjs
+
+✔ the bundle says its own versionName, beside its versionCode (1.664375ms)
+✔ <versionName>.txt is this version's notes; an exact <versionCode>.txt still wins; next.txt is the fallback (2.489584ms)
+✔ a version file is never renamed after a real upload (1.739416ms)
+✔ App Store: release_notes/<version>.txt first, then release_notes.txt (0.949584ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73.411292
+
+> vydanne@1.5.0 check:duo
+> node --test scripts/duo.test.mjs
+
+✔ the iphoneduo prefix selects APP_IPHONE_DUO, and that set is one group holding all four sizes, ten files (0.940375ms)
+✔ Duo is optional before April 2027 and required from its first day (0.100125ms)
+✔ a Duo file is matched to its size, and a 6.9" screenshot is refused in the Duo set (87.7965ms)
+✔ labels drop the prefix the directories share, at a hyphen (0.285166ms)
+✔ merged names sort into the order asked for (0.208208ms)
+✔ bridge merges zdymak's outer and inner Duo targets into one set, outer first by default (76.11ms)
+✔ bridge.apple.iphoneduo chooses the directories and the scene order (55.393541ms)
+✔ more Duo files than the set holds is refused before anything is copied (151.173541ms)
+✔ a capture of the wrong size is refused by name, and a dry run reports the same refusal (14.190625ms)
+✔ a merged slot with an order nobody implemented is refused, not quietly ordered by display (9.358125ms)
+✔ fill refuses a Duo set of eleven before uploading any of it, uploads the sets that fit, and fails the run (27.708709ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 663.733583
+
+> vydanne@1.5.0 check:creative
+> node --test scripts/creative.test.mjs
+
+✔ the MP4 probe reads size, duration, frame rate and sound from the boxes (2.720416ms)
+✔ ISO durations (0.198791ms)
+✔ header and search files are matched to Apple's specs, and every refusal says why (179.260584ms)
+✔ the live catalog wins, and a failure falls back to the snapshot and says why (0.316458ms)
+✔ local creative: per App Store locale, strays and unknown files named, two files in one slot refused (93.582959ms)
+✔ searchFromHeader with a header that is not universal is a refusal, not a silent skip (17.404958ms)
+✔ the md5 rides in the reference name, and the comparison sorts every case apart (0.618625ms)
+✔ a dry run plans every upload and placement, uploads identical bytes once, and sends only GETs (115.087084ms)
+✔ an applied run reserves, uploads the bytes, commits with uploaded alone, places, and waits for processing (80.33ms)
+✔ a slot already showing this exact file is left alone; another file is skipped unless VYDANNE_REPLACE=1 (84.735792ms)
+✔ an invalid file refuses the whole run before any request that writes (83.551375ms)
+✔ with no version being prepared it refuses and prints the App Store Connect route instead (79.90475ms)
+✔ no local creative assets is a quiet success — both slots are optional (1.269208ms)
+✔ preflight: no Duo set on an iPhone listing is a note until April 2027, and empty creative slots are a note (3.453042ms)
+✔ preflight: a local header the store does not show is a blocker (19.924875ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 886.178583
+
+> vydanne@1.5.0 check:screenshots
+> node --test scripts/screenshots.test.mjs
+
+✔ a store set holding the same file twice is not in sync with a local set holding it once (1.217667ms)
+✔ a store set matching the local one name for name and byte for byte is still in sync (0.16525ms)
+✔ matchesStore keeps only a set the store proves it already shows (3.129833ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 67.671
+
+> vydanne@1.5.0 check:play-images
+> node --test scripts/play-large-screens.test.mjs
+
+✔ the 7-inch and 10-inch sets go to their own slots, and the Chromebook set is checked and named, not pushed (288.388542ms)
+✔ a Chromebook set that breaks Play's rule refuses the fill before an edit is opened (367.309625ms)
+✔ the approval gate refuses a shot that is neither passed nor approved, and lets a cleared set through (336.334875ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1070.664917
+
+> vydanne@1.5.0 check:play-lang
+> node --test scripts/play-lang.test.mjs
+
+✔ --lang pushes that language's text and pictures, and writes to no other language (8.17375ms)
+✔ --lang without pictures of its own in the config sends text alone (4.178375ms)
+✔ --images-from takes the pictures Play shows for the other language, in order, and reads none from the repo (5.344958ms)
+✔ a language already as it should be is neither written nor committed, and a video on it is kept (5.24825ms)
+✔ a downloaded picture that is not the one Play listed drops the edit, the live set not replaced (4.380458ms)
+✔ another language's text differing inside the edit drops it (3.77175ms)
+✔ a language with no folder, or pictures from a language Play does not hold, is refused and nothing is written (3.252333ms)
+✔ the flags are refused wherever they would be ignored, so one language never becomes all of them (362.832958ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 482.612417
+
+> vydanne@1.5.0 check:iap-local
+> node --test scripts/iap-local.test.mjs
+
+✔ the 20 KatyaFM folders: each store gets its own codes, Belarusian only on Play with a line (E-6) (48.878958ms)
+✔ one folder fills every code the config lists for it, on each store (D-5) and the config overrides the table (D-4) (2.442208ms)
+✔ en-GB's own folder fills en-GB, whatever the config says en fills (E-5) (1.239875ms)
+✔ Android's iw, in and nb are read as he, id and no (E-4) (2.006ms)
+✔ two folders for one language refuse, naming both (2.019833ms)
+✔ an empty file counts as a missing one, and either refuses naming the file (E-3, AC-5) (1.371125ms)
+✔ text outside a store's limits refuses, naming the store, the file and the length (D-3, AC-5) (4.728625ms)
+✔ a config text and the primary language's file that differ refuse, naming both (AC-5) (0.846208ms)
+✔ a folder that is no known language refuses; one a config maps onto a code the store lacks refuses too (AC-5) (2.239667ms)
+✔ an app with no file for its primary language uses the config's displayName and description (E-8) (1.09025ms)
+✔ checkIapText refuses with every cause named, and returns the text when there is none (AC-5) (3.633375ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 147.053542
+
+> vydanne@1.5.0 check:iap-asc
+> node --test scripts/iap-asc.test.mjs
+
+✔ AC-1: a dry run lists each product, language and field, live text beside new, and sends only reads (29.536083ms)
+✔ AC-2: --apply writes every language, and a second run writes nothing (9.648958ms)
+✔ AC-2: a run whose text matches the store makes no version (1.879959ms)
+✔ AC-3: an approved purchase gets its text in a new draft version, and the run says the old text stays on sale (2.119375ms)
+✔ AC-3: a draft version is filled, and no second version is made (2.163125ms)
+✔ AC-5: a product not in the store refuses before any write, naming it (the recorded empty answer) (4.5825ms)
+✔ AC-5: text outside the limit refuses before any store call (2.972125ms)
+✔ E-1: a purchase in review refuses the whole run, naming it, before any write (6.54675ms)
+✔ E-2: a write that fails halfway names the languages written, and a second run writes only the rest (4.144042ms)
+✔ E-6: Belarusian is skipped on the App Store with a line saying so (17.816459ms)
+✔ E-7: a language in the store with no local file is left alone, never deleted (5.058667ms)
+✔ the live text per product, language and field, for diff (S-5), read with GETs only (0.795041ms)
+✔ E-2: a failure names the later products' languages as left too (4.105333ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 186.400334
+
+> vydanne@1.5.0 check:bridge
+> node --test scripts/bridge.test.mjs
+
+✔ zdymak's four Duo targets are all known; 6 outer + 4 inner + 4 inner-landscape is refused for a set of ten (245.940833ms)
+✔ Vinto's set: 6 outer + 4 inner, by naming the two directories — ten, outer first (213.23975ms)
+✔ …or by zdymak alone: a device whose `scenes` stop at four, and no landscape target, needs no bridge config (215.484125ms)
+✔ outer + inner-landscape, the other pairing Vinto could pick, labels the landscape files as such (255.104333ms)
+✔ header and search graphics, primary and localized, land where `creative` reads them — and it accepts them (94.848291ms)
+✔ the universal graphic becomes the header; searchFromHeader is what takes it to search, and the bridge says which (110.514416ms)
+✔ a header reel is found by the destination zdymak.config.mjs gives it, whatever it is named (6.199417ms)
+✔ an image and a reel for one slot is refused until the config names one — and naming it keeps the locales' own images (45.290959ms)
+✔ a creative file Apple would refuse stops the bridge before anything is copied, dry run or not (11.527041ms)
+✔ the creative folder is rebuilt when zdymak makes creative assets, and left alone when it makes none (71.655125ms)
+✔ a localeMap entry naming two App Store folders writes both — es reaches es-ES and es-MX (35.869583ms)
+✔ a source folder that is itself an App Store code wins its folder over a mapping that also names it (51.649625ms)
+✔ resolveLocales keeps the first folder as supported, lists every one under targets, and flags a bad one (1.084167ms)
+✔ the root set still reaches the primary listing beside a folder named after the primary code (29.691375ms)
+✔ a built-in mapping (es → es-ES) beside a rendered es-ES folder keeps both sets, as before (49.952875ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1604.627625
+
+> vydanne@1.5.0 check:previews
+> node --test scripts/previews.test.mjs
+
+✔ without a poster, a preview is done once Apple has its own frame and image (0.832792ms)
+✔ a poster that never gets its image fails, naming the tile that never loads (1.383291ms)
+✔ Apple’s earlier image is not taken for the poster that was asked for (0.230375ms)
+✔ every upload is waited on together, and a failed one says why (0.86ms)
+✔ preflight: a missing preview and one with no poster image are blockers; a drawn one is not (0.440083ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 87.489458
+
+> vydanne@1.5.0 check:build-id
+> node --test scripts/build-id.test.mjs
+
+✔ the id must equal the config id, and an unreadable id is a problem too (0.696792ms)
+✔ the bundle says its own package, from the empty-namespace attribute (4.243833ms)
+✔ Play: a differing-id bundle is refused before any network call, whatever the environment says (1.154417ms)
+✔ Play: a release bundle passes the check and reaches Play (1.060708ms)
+✔ iOS: the archive says its own CFBundleIdentifier (39.617167ms)
+✔ iOS: an archive holding a Watch app says the app's own id, not the Watch app's (21.175583ms)
+✔ iOS: a differing-id archive is refused before any network call, whatever the environment says (38.803541ms)
+✔ iOS: a release archive passes the check and reaches App Store Connect (22.201833ms)
+✔ Play: a bundle whose id cannot be read is refused, before any network call (2.952334ms)
+✔ iOS: an archive with no CFBundleIdentifier is refused, before any network call (23.353333ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 253.005959
+
+> vydanne@1.5.0 check:held-build
+> node --test scripts/held-build.test.mjs
+
+✔ iOS: a build number App Store Connect already holds is refused, not attached (48.232541ms)
+✔ iOS: VYDANNE_ATTACH_HELD=1 says it is the same binary, and the held build is attached (40.083667ms)
+✔ Play: a versionCode Play holds for a DIFFERENT bundle is refused, not reused (2.351209ms)
+✔ Play: a versionCode Play holds for THIS bundle is reused (promoting to another track) (1.326ms)
+✔ iOS: a Mac build of the same number is not the iOS build: it is uploaded, and the IOS one is attached (289.898208ms)
+✔ iOS: the build-number gate still counts every platform: below a Mac build is refused (42.432375ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 499.2945
+
+> vydanne@1.5.0 check:build-commit
+> node --test scripts/build-commit.test.mjs
+
+✔ every build number names the commit with that many ancestors, on a history with merges (1187.064ms)
+✔ a build on master names master's commit, not a side branch's with the same count (759.004541ms)
+✔ the offset and the bounds still refuse with their reasons (389.251584ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2405.985458
+
+> vydanne@1.5.0 check:age-rating
+> node --test scripts/age-rating.test.mjs
+
+✔ ageRatingOverrideV2 takes an override value (0.653ms)
+✔ koreaAgeRatingOverride takes an override value (0.098292ms)
+✔ every value of Apple's spec is taken, NONE included (0.134833ms)
+✔ a wrong override value is refused, naming the override's own values (0.644542ms)
+✔ a content descriptor given an override value is still refused (0.096084ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68.841

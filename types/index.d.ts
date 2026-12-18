@@ -190,6 +190,12 @@ export interface GoogleConfig {
    */
   imageLocales?: string[] | "*";
   /**
+   * Folder code -> Play code(s) for in-app purchase text in `fastlane/iap`, merged over vydanne's Play
+   * table (`he` -> `iw-IL`, `en` -> `en-US`, ...). An entry may name several, so one folder fills each
+   * (`{ en: ["en-GB", "en-US"] }`); a folder named with Play's own code always fills that code itself.
+   */
+  localeMap?: Record<string, string | string[]>;
+  /**
    * Sets Play's API cannot take, by type -> local folder; default
    * `{ chromebookScreenshots: "marketing/out/play-chromebook-plain" }`. `fill` checks each against Play's
    * large-screen rule, refuses on a fault, and names the folder for a manual upload in Play Console.

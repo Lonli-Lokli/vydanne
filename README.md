@@ -166,7 +166,7 @@ Every field is optional except `bundleId` and `primaryLocale`. The ones you reac
 | `bridge` | `{ out, apple, play, creative }` — which zdymak output folder feeds which store slot, when `dir:` overrides make them differ. `apple.iphoneduo: { dirs, order }` picks the Duo targets and their order; `creative.header` / `creative.search` name the file to carry when zdymak renders two for one slot. |
 | `creative` | `{ dir, searchFromHeader, poster }` — the iOS 27 product page header and search results asset. See [iOS 27](#ios-27-iphone-duo-and-the-product-page-header). |
 | `push` | `{ skip: [...] }` — pipeline steps this app never runs. |
-| `google` | The Play block, including `track`, `images`, `imageLocales` and `manualImages`. |
+| `google` | The Play block, including `track`, `images`, `imageLocales`, `manualImages` and `localeMap` (folder codes → Play codes for the purchase text in `fastlane/iap`, merged over vydanne's table). |
 | `compare` | `{ approvals }` — the `approvals.json` zdymak's `compare` writes. When set, `fill` refuses any screenshot beyond its threshold that the owner has not approved. See [Large screens on Play](#large-screens-on-play). |
 
 ### Large screens on Play

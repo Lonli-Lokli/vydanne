@@ -145,6 +145,9 @@ export async function loadConfig(p) {
           // Play supports per-language graphics. Uploading only to `defaultLocale` is a choice, not a
           // platform limit — list locales here (or "*" for every local listing folder) to localize them.
           imageLocales: raw.google.imageLocales || null,
+          // Folder code -> Play code(s), merged over vydanne's Play table for in-app purchase text
+          // (src/iap/local.mjs): `{ en: ["en-GB", "en-US"] }` fills both from one folder.
+          localeMap: raw.google.localeMap || null,
         }
       : null,
   };

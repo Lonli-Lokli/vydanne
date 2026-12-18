@@ -1,0 +1,7 @@
+$ npx vydanne iap --store google --apply   (second run, 2026-12-18T15:18:25Z)
+
+0 error(s), 0 warning(s) in 277 file(s) read.
+voice gate (listing): passed.
+IAP app.kupalinka.katyafm.full (Google Play): [32mnothing to change[0m
+[32mGoogle Play in-app purchase text matches the files: nothing to write[0m
+[exit 0]

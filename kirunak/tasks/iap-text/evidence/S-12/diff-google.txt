@@ -1,0 +1,6 @@
+$ npx vydanne diff --store google   (2026-12-18T15:18:55Z)
+in-app purchases (Google Play)
+[32m  in sync — 1 product(s)[0m
+
+[32min sync — local matches Play[0m
+[exit 0]

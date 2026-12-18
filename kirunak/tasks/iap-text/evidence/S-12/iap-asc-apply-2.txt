@@ -1,0 +1,9 @@
+$ npx vydanne iap --apply   (second run, 2026-12-18T15:18:06Z)
+
+0 error(s), 0 warning(s) in 277 file(s) read.
+voice gate (listing): passed.
+[33mbe (Belarusian): the App Store has no such language, so it is skipped there; it goes to Google Play[0m
+IAP app.kupalinka.katyafm.full (App Store): [32mnothing to change[0m
+[32mApp Store in-app purchase text matches the files: nothing to write[0m
+[33mImages are not written by `iap`: the Review Screenshot (tall, required, RGB; VYDANNE_FLATTEN=<png> makes one) and the Promotional Image (1024x1024, optional, from zdymak).[0m
+[exit 0]

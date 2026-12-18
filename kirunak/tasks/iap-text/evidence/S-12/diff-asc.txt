@@ -1,0 +1,8 @@
+$ npx vydanne diff   (2026-12-18T15:18:35Z)
+IOS  v1.2 READY_FOR_SALE
+in-app purchases (the App Store)
+  app.kupalinka.katyafm.full: compared with version 2 (PREPARE_FOR_SUBMISSION)
+[32m  in sync — 1 product(s)[0m
+
+[32min sync — local matches App Store Connect[0m
+[exit 0]

@@ -1,0 +1,32 @@
+{
+  "name": "asc-version-VER-1-localizations",
+  "method": "GET",
+  "path": "/v1/inAppPurchaseVersions/VER-1/localizations?limit=200",
+  "status": 200,
+  "body": {
+    "data": [
+      {
+        "type": "inAppPurchaseLocalizations",
+        "id": "LOC-1",
+        "attributes": {
+          "name": "The full version",
+          "locale": "en-GB",
+          "description": "Every class at any length, paid once."
+        },
+        "links": {
+          "self": "https://api.appstoreconnect.apple.com/v2/inAppPurchaseLocalizations/LOC-1"
+        }
+      }
+    ],
+    "links": {
+      "self": "https://api.appstoreconnect.apple.com/v1/inAppPurchaseVersions/VER-1/localizations?limit=200"
+    },
+    "meta": {
+      "paging": {
+        "total": 1,
+        "limit": 200
+      }
+    }
+  },
+  "recorded": "2026-12-18"
+}

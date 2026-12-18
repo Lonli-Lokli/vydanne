@@ -1,0 +1,19 @@
+{
+  "name": "asc-iaps-missing-product",
+  "method": "GET",
+  "path": "/v1/apps/APP-1/inAppPurchasesV2?filter[productId]=app.kupalinka.no-such-product",
+  "status": 200,
+  "body": {
+    "data": [],
+    "links": {
+      "self": "https://api.appstoreconnect.apple.com/v1/apps/APP-1/inAppPurchasesV2?filter%5BproductId%5D=app.kupalinka.no-such-product"
+    },
+    "meta": {
+      "paging": {
+        "total": 0,
+        "limit": 50
+      }
+    }
+  },
+  "recorded": "2026-12-18"
+}

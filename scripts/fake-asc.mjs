@@ -2,6 +2,7 @@
 // real run makes, and records every request — so a test can assert that a dry run sent nothing but GETs. The commands run
 // through the REAL client (src/client.mjs), so the dry-run gate under test is the one that ships. Not a test file itself.
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import { SNAPSHOT_CATALOG } from '../src/assetCatalog.mjs';
 import { Client } from '../src/client.mjs';
 
@@ -105,4 +106,112 @@ export function preflightStore({ placements = [], sets = [] } = {}) {
     return inner(url, init);
   };
   return base;
+}
+
+// ── in-app purchases (kirunak vydanne/iap-text S-3) ──────────────────────────────────────────────────
+
+const iapFixture = (name) => JSON.parse(fs.readFileSync(new URL(`./fixtures/asc-iap/${name}.json`, import.meta.url), 'utf8'));
+
+/**
+ * A fake App Store Connect holding in-app purchases, starting from S-1's recording of KatyaFM's purchase
+ * (`fixtures/asc-iap/`, copied from kirunak/tasks/iap-text/research/recorded): the app `APP-1`, the purchase
+ * `IAP-1` (APPROVED), its version `VER-1` (version 1, APPROVED) and one language, `LOC-1` (en-GB). While
+ * a record is as recorded, its read answers with the recorded body itself.
+ *
+ * The recording has no write answers, no draft and nothing in review, so those are built by hand from the
+ * schemas in research/stores.md: a version POST answers 201 with a PREPARE_FOR_SUBMISSION version that
+ * copies the newest version's languages (Apple's description [A5]); a language POST or PATCH on a version
+ * that is not a draft answers 409. `setup(state)` changes the store before the run (`state.products[pid]
+ * = { id, attributes, versions: [{ id, version, state, locs: [{ id, locale, name, description }] }] }`);
+ * `fail(call)` returning `{ status, code, detail }` refuses that write before it takes effect.
+ */
+export function iapStore({ setup, fail } = {}) {
+  const calls = [];
+  const app = iapFixture('asc-app');
+  const byProduct = iapFixture('asc-iaps-by-product');
+  const missing = iapFixture('asc-iaps-missing-product');
+  const ver1Locs = iapFixture('asc-version-VER-1-localizations');
+  const rec = byProduct.body.data[0];
+  const state = {
+    n: 1,
+    products: {
+      [rec.attributes.productId]: {
+        id: rec.id,
+        attributes: { ...rec.attributes },
+        versions: byProduct.body.included.map((v) => ({
+          id: v.id, version: v.attributes.version, state: v.attributes.state,
+          locs: v.id === 'VER-1' ? ver1Locs.body.data.map((l) => ({ id: l.id, ...l.attributes })) : [],
+        })),
+      },
+    },
+  };
+  const recorded = { product: JSON.stringify(state.products[rec.attributes.productId]) };
+  setup?.(state);
+  const pristine = (pid) => JSON.stringify(state.products[pid]) === recorded.product;
+  const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+  const refuse = (status, code, detail) => json(status, { errors: [{ id: 'x', status: String(status), code, title: code, detail }] });
+  const allVersions = () => Object.values(state.products).flatMap((p) => p.versions.map((v) => ({ p, v })));
+  const findLoc = (id) => allVersions().flatMap(({ v }) => v.locs.map((l) => ({ v, l }))).find((x) => x.l.id === id);
+  const locJson = (l) => ({ type: 'inAppPurchaseLocalizations', id: l.id, attributes: { name: l.name, locale: l.locale, description: l.description } });
+
+  const fetchImpl = async (url, init = {}) => {
+    const method = init.method || 'GET';
+    const u = new URL(url);
+    const body = init.body && typeof init.body === 'string' ? JSON.parse(init.body) : null;
+    const call = { method, path: u.pathname + u.search, body };
+    calls.push(call);
+    const p = u.pathname;
+    if (method === 'GET') {
+      if (p === '/v1/apps') return json(200, app.body);
+      if (p === '/v1/apps/APP-1/inAppPurchasesV2') {
+        const pid = u.searchParams.get('filter[productId]');
+        const prod = state.products[pid];
+        if (!prod) return json(200, missing.body);
+        if (pristine(pid)) return json(200, byProduct.body);
+        return json(200, {
+          data: [{ type: 'inAppPurchases', id: prod.id, attributes: prod.attributes, relationships: { versions: { data: prod.versions.map((v) => ({ type: 'inAppPurchaseVersions', id: v.id })) } } }],
+          included: prod.versions.map((v) => ({ type: 'inAppPurchaseVersions', id: v.id, attributes: { version: v.version, state: v.state } })),
+        });
+      }
+      const m = /^\/v1\/inAppPurchaseVersions\/([^/]+)\/localizations$/.exec(p);
+      if (m) {
+        const hit = allVersions().find(({ v }) => v.id === m[1]);
+        if (!hit) return refuse(404, 'NOT_FOUND', `no version ${m[1]}`);
+        if (m[1] === 'VER-1' && pristine(rec.attributes.productId)) return json(200, ver1Locs.body);
+        return json(200, { data: hit.v.locs.map(locJson) });
+      }
+      return refuse(404, 'NOT_FOUND', `no route ${p}`);
+    }
+    const f = fail?.(call);
+    if (f) return refuse(f.status, f.code, f.detail);
+    if (method === 'POST' && p === '/v1/inAppPurchaseVersions') {
+      const prod = Object.values(state.products).find((x) => x.id === body.data.relationships.inAppPurchase.data.id);
+      if (!prod) return refuse(404, 'NOT_FOUND', 'no such purchase');
+      const live = prod.versions.filter((v) => v.state !== 'REPLACED_WITH_NEW_VERSION').sort((a, b) => b.version - a.version)[0];
+      if (live?.state === 'PREPARE_FOR_SUBMISSION') return refuse(409, 'STATE_ERROR', 'a draft version exists already');
+      const v = { id: `VER-${++state.n}`, version: (live?.version || 0) + 1, state: 'PREPARE_FOR_SUBMISSION', locs: (live?.locs || []).map((l) => ({ ...l, id: `LOC-${++state.n}` })) };
+      prod.versions.push(v);
+      return json(201, { data: { type: 'inAppPurchaseVersions', id: v.id, attributes: { version: v.version, state: v.state } } });
+    }
+    if (method === 'POST' && p === '/v2/inAppPurchaseLocalizations') {
+      const hit = allVersions().find(({ v }) => v.id === body.data.relationships.version.data.id);
+      if (!hit) return refuse(404, 'NOT_FOUND', 'no such version');
+      if (hit.v.state !== 'PREPARE_FOR_SUBMISSION') return refuse(409, 'STATE_ERROR', `version is ${hit.v.state}`);
+      const a = body.data.attributes;
+      if (hit.v.locs.some((l) => l.locale === a.locale)) return refuse(409, 'ENTITY_ERROR.DUPLICATE', `${a.locale} exists`);
+      const l = { id: `LOC-${++state.n}`, locale: a.locale, name: a.name, description: a.description ?? null };
+      hit.v.locs.push(l);
+      return json(201, { data: locJson(l) });
+    }
+    const pm = /^\/v2\/inAppPurchaseLocalizations\/([^/]+)$/.exec(p);
+    if (method === 'PATCH' && pm) {
+      const hit = findLoc(pm[1]);
+      if (!hit) return refuse(404, 'NOT_FOUND', `no localization ${pm[1]}`);
+      if (hit.v.state !== 'PREPARE_FOR_SUBMISSION') return refuse(409, 'STATE_ERROR', `version is ${hit.v.state}`);
+      Object.assign(hit.l, body.data.attributes);
+      return json(200, { data: locJson(hit.l) });
+    }
+    return refuse(400, 'UNEXPECTED', `unexpected ${method} ${p}`);
+  };
+  return { calls, fetchImpl, state };
 }

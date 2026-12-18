@@ -1,0 +1,288 @@
+✖ AC-1: `iap` is a store write on both stores, so bin makes it a dry run until --apply (1.544125ms)
+✖ AC-1: `vydanne iap` dry run on the App Store lists product, language and field, live beside new, and sends only reads (5.721792ms)
+✔ AC-1: `vydanne iap --store google` dry run lists product, language and field, live beside new, and sends only reads (44.72175ms)
+✖ AC-1: a refusal fails the command with its reason and no store call, on both stores (1.740875ms)
+✔ AC-1: VYDANNE_FLATTEN still flattens a screenshot to RGB, with no credentials and no store call (118.545875ms)
+✖ AC-6: `push` runs `iap` as a step, after fill and before the uploads, and it can be skipped by name (0.717417ms)
+✖ AC-6: an app with no purchases passes through push's iap step with no purchase call (3.045542ms)
+✖ AC-6, AC-1: push dry run lists the purchase text it would write, and writes nothing (2.658959ms)
+✖ AC-6: push --apply writes the purchase text with the rest (2.172792ms)
+✖ AC-6: a purchase the store does not have stops push at iap, before any later step (1.686041ms)
+✖ AC-7: `diff` on the App Store shows the purchase text that differs, per product, language and field (2.109625ms)
+✖ AC-7: `diff --store google` shows the purchase text that differs, per product, language and field (2.381708ms)
+✔ AC-7: purchase text equal to the store is in sync, a store language with no file is shown but not counted, and a missing product is counted (6.406583ms)
+✖ AC-8: README, SKILL.md, --help and the types describe `iap` writing, --apply, --store google, and push's step (2.247667ms)
+✖ AC-8: `npm run verify` runs a test file for every iap line, AC-1 to AC-7 (0.429583ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 3
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 411.838833
+
+✖ failing tests:
+
+test at scripts/iap-wiring.test.mjs:64:1
+✖ AC-1: `iap` is a store write on both stores, so bin makes it a dry run until --apply (1.544125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - true
+  
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-wiring.test.mjs:65:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.start (node:internal/test_runner/test:1191:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/iap-wiring.test.mjs:72:1
+✖ AC-1: `vydanne iap` dry run on the App Store lists product, language and field, live beside new, and sends only reads (5.721792ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /en-GB description: "Every class at any length, paid once\." -> "Every class, any length, paid once\."/. Input:
+  
+  '\x1B[33mno iaps in config\x1B[0m'
+  
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-wiring.test.mjs:77:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '\x1B[33mno iaps in config\x1B[0m',
+    expected: /en-GB description: "Every class at any length, paid once\." -> "Every class, any length, paid once\."/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/iap-wiring.test.mjs:93:1
+✖ AC-1: a refusal fails the command with its reason and no store call, on both stores (1.740875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-wiring.test.mjs:97:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/iap-wiring.test.mjs:124:1
+✖ AC-6: `push` runs `iap` as a step, after fill and before the uploads, and it can be skipped by name (0.717417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'prepare',
+      'fill',
+  +   'previews'
+  -   'iap'
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-wiring.test.mjs:126:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'prepare', 'fill', 'previews' ],
+    expected: [ 'prepare', 'fill', 'iap' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/iap-wiring.test.mjs:137:1
+✖ AC-6: an app with no purchases passes through push's iap step with no purchase call (3.045542ms)
+  AssertionError [ERR_ASSERTION]: [32m
+  ▸ push: prepare[0m
+  [32mprepare → App Store version (IOS)[0m
+  [31mprepare: nothing tells me which version to prepare.[0m
+    Apple holds no build to read a marketing version from. Either upload one —
+    `vydanne prerelease --apply` — or name the version yourself:
+      VYDANNE_VERSION=1.2 vydanne prepare --apply
+  [31m
+  push: stopped at `prepare` — fix what it reported above, then re-run `vydanne push`.[0m
+    Every completed step is idempotent, so re-running repeats nothing destructive.
+    Or drop this step for now: `vydanne push --apply --skip prepare`
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-wiring.test.mjs:140:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/iap-wiring.test.mjs:147:1
+✖ AC-6, AC-1: push dry run lists the purchase text it would write, and writes nothing (2.658959ms)
+  AssertionError [ERR_ASSERTION]: [33mpush: no editable App Store version exists, so this dry run will stop where the draft is needed.[0m
+    `vydanne prepare --apply` creates it — a draft, not a submission — then re-run `vydanne push`
+    to preview the rest of the pipeline.
+  [32m
+  ▸ push: prepare[0m
+  [32mprepare → App Store version (IOS)[0m
+  [31mprepare: nothing tells me which version to prepare.[0m
+    Apple holds no build to read a marketing version from. Either upload one —
+    `vydanne prerelease --apply` — or name the version yourself:
+      VYDANNE_VERSION=1.2 vydanne prepare --apply
+  [31m
+  push: stopped at `prepare` — fix what it reported above, then re-run `vydanne push`.[0m
+    Every completed step is idempotent, so re-running repeats nothing destructive.
+    Or drop this step for now: `vydanne push --apply --skip prepare`
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-wiring.test.mjs:150:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/iap-wiring.test.mjs:156:1
+✖ AC-6: push --apply writes the purchase text with the rest (2.172792ms)
+  AssertionError [ERR_ASSERTION]: [32m
+  ▸ push: prepare[0m
+  [32mprepare → App Store version (IOS)[0m
+  [31mprepare: nothing tells me which version to prepare.[0m
+    Apple holds no build to read a marketing version from. Either upload one —
+    `vydanne prerelease --apply` — or name the version yourself:
+      VYDANNE_VERSION=1.2 vydanne prepare --apply
+  [31m
+  push: stopped at `prepare` — fix what it reported above, then re-run `vydanne push`.[0m
+    Every completed step is idempotent, so re-running repeats nothing destructive.
+    Or drop this step for now: `vydanne push --apply --skip prepare`
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-wiring.test.mjs:159:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/iap-wiring.test.mjs:164:1
+✖ AC-6: a purchase the store does not have stops push at iap, before any later step (1.686041ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'prepare',
+  -   'fill',
+  -   'iap'
+  - ]
+  
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-wiring.test.mjs:168:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'prepare', 'fill', 'iap' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/iap-wiring.test.mjs:175:1
+✖ AC-7: `diff` on the App Store shows the purchase text that differs, per product, language and field (2.109625ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /in-app purchases \(App Store\)/. Input:
+  
+  '\x1B[31mIOS: no version at all\x1B[0m\n' +
+    '\n' +
+    '\x1B[32min sync — local matches App Store Connect\x1B[0m'
+  
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-wiring.test.mjs:180:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '\x1B[31mIOS: no version at all\x1B[0m\n\n\x1B[32min sync — local matches App Store Connect\x1B[0m',
+    expected: /in-app purchases \(App Store\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/iap-wiring.test.mjs:188:1
+✖ AC-7: `diff --store google` shows the purchase text that differs, per product, language and field (2.381708ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /in-app purchases \(Google Play\)/. Input:
+  
+  '\x1B[33m  no local listing folders under fastlane/metadata/android (Android Phase 2 — nothing to push yet)\x1B[0m\n' +
+    '\n' +
+    '\x1B[32min sync — local matches Play\x1B[0m'
+  
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-wiring.test.mjs:197:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '\x1B[33m  no local listing folders under fastlane/metadata/android (Android Phase 2 — nothing to push yet)\x1B[0m\n\n\x1B[32min sync — local matches Play\x1B[0m',
+    expected: /in-app purchases \(Google Play\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/iap-wiring.test.mjs:221:1
+✖ AC-8: README, SKILL.md, --help and the types describe `iap` writing, --apply, --store google, and push's step (2.247667ms)
+  AssertionError [ERR_ASSERTION]: README.md names the purchase files
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-wiring.test.mjs:225:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '# vydanne\n\n[![npm version](https://img.shields.io/npm/v/vydanne.svg)](https://www.npmjs.com/package/vydanne)\n[![npm downloads](https://img.shields.io/npm/dm/vydanne.svg)](https://www.npmjs.com/package/vydanne)\n[![node](https://img.shields.io/node/v/vydanne.svg)](https://nodejs.org)\n[![license](https://img.shields.io/npm/l/vydanne.svg)](LICENSE)\n[![companion: zdymak](https://img.shields.io/badge/companion-zdymak-6e40c9?logo=github)](https://github.com/Lonli-Lokli/zdymak)\n\n**Fill in your app\'s App Store and Google Play listing — in every language — from files on your computer.**\n\nPublishing an app means typing the same things into a web form over and over: a name, a subtitle, a\ndescription, keywords, screenshots… once per language, twice per store, again for the Mac version. Miss a\nbox and the store quietly shows a blank page to half the world. Get a folder name wrong and the whole\nupload fails.\n\nvydanne does that typing for you, then **checks your work before Apple or Google does** — and puts\nyour build in front of testers on both stores. It stops at the one step that should stay a human\'s:\nit never submits for review, and never ships to the public.\n\n> *выданне* (Belarusian) — "publishing".\n\n<br>\n\n## Is this for me?\n\n**Yes, if** you have an app and you\'re tired of the store\'s web forms — especially in more than one\nlanguage. You do not need to be a programmer: you write text files, and run three commands.\n\n**Probably not, if** you publish one app in one language and never change it. The web form is fine.\n\n**You\'ll still need** an Apple Developer account (and/or a Play Console account) and someone to build the\nactual app. vydanne handles the *listing*, not the software.\n\n<br>\n\n## The two halves of a release\n\nvydanne has a sibling — **[zdymak](https://github.com/Lonli-Lokli/zdymak)**. They split the job cleanly:\n\n| | [zdymak](https://github.com/Lonli-Lokli/zdymak) 📸 | **vydanne** 📝 |\n|---|---|---|\n| Makes | The **pictures** — screenshots, App Preview videos, the Play feature graphic | The **words and the paperwork** — listing text, ratings, contacts, privacy, compliance |\n| Ends with | Image and video files on disk | A listing filled in and verified, ready for a human to submit |\n\nUse them together: zdymak produces the assets, **`npx vydanne bridge`** moves them to where vydanne\nreads (zdymak writes one `store-assets/` tree with short locale codes and numbered files; vydanne reads\n`fastlane/screenshots/<Apple-locale>/` with device-prefixed names, and fixed `marketing/out/` paths for\nPlay), and `fill` uploads them alongside your text. Run `bridge` after every capture — skipping it means\n`fill` quietly re-uploads whatever was bridged last time. Use vydanne alone if you already have your\nscreenshots in its layout.\n\n<br>\n\n## Install\n\nYou need **Node.js 20.9 or newer** ([nodejs.org](https://nodejs.org) — the LTS build). Then, in your app\'s\nfolder:\n\n```sh\nnpm i -D vydanne\nnpx vydanne version\n```\n\nWorks on **macOS, Linux and Windows**. The examples below use macOS/Linux shell syntax; Windows\nPowerShell equivalents are in [GETTING_STARTED.md](GETTING_STARTED.md) (`$env:NAME = "value"` instead of\n`export`, and set variables on their own line — PowerShell has no `VAR=1 command` form).\n\n<br>\n\n## Quick start\n\n**→ First time? Follow [GETTING_STARTED.md](GETTING_STARTED.md).** It walks through every click:\ngetting your Apple API key, setting up a Play service account, where each file goes, and what to do when\nsomething errors. This section is the short version for people who\'ve done it before.\n\n**1. Get a key from Apple.** App Store Connect → Users and Access → Integrations → App Store Connect API.\nDownload the `.p8` (once only!), then:\n\n```sh\nmkdir -p ~/.appstoreconnect/private_keys\nmv ~/Downloads/AuthKey_*.p8 ~/.appstoreconnect/private_keys/\n\n# Write the ids ONCE — every app you ship reads them from here. Nothing to export per shell,\n# nothing secret in any repo. (The .p8 stays next to it, in private_keys/.)\ncat > ~/.appstoreconnect/config.json <<\'JSON\'\n{ "keyId": "ABCD123456", "issuerId": "69a6de70-…" }\nJSON\nchmod 600 ~/.appstoreconnect/config.json\n\nnpx vydanne auth      # confirms what resolved, and from where\n```\n```powershell\n# Windows PowerShell\nNew-Item -ItemType Directory -Force "$env:USERPROFILE\\.appstoreconnect\\private_keys"\nMove-Item "$env:USERPROFILE\\Downloads\\AuthKey_*.p8" "$env:USERPROFILE\\.appstoreconnect\\private_keys\\"\n\'{ "keyId": "ABCD123456", "issuerId": "69a6de70-…" }\' |\n  Set-Content "$env:USERPROFILE\\.appstoreconnect\\config.json"\n```\n\n### Where credentials come from\n\nResolved automatically, highest priority first — and **never** from `vydanne.config.mjs`, which is\ncommitted. A keyId or issuerId found there is refused at load, with a warning telling you to move it:\n\n| Source | Use it for |\n|---|---|\n| `ASC_KEY_ID` / `ASC_ISSUER_ID` / `PLAY_JSON_KEY_FILE` in the environment | CI secrets, one-off overrides |\n| `ASC_KEY_CONTENT` (the .p8, raw or base64) or `ASC_KEY_PATH` | CI — signs without writing the key to disk |\n| the `.env` cascade in the repo | one app that needs a different account from the rest |\n| **the user config file** | **the default for every app you ship** — one account, many repos |\n\n**The `.env` cascade** is the standard one (same shape Vite and Next.js use), parsed with `dotenv`, later\nfile wins: `.env` → `.env.<mode>` → `.env.local` → `.env.<mode>.local`, where `mode` is `VYDANNE_ENV` (or\n`NODE_ENV`) and is optional. So `.env` and `.env.<mode>` stay **committable** for shared non-secret\ndefaults, and only the `*.local` files hold secrets — those are the ones to gitignore:\n\n```gitignore\n.env.local\n.env.*.local\n```\n\nValues are *parsed*, never loaded into `process.env`, so a real environment variable always wins.\n\n**The user config file** is looked up in this order, first hit wins — there is no single cross-platform\nhome for it, so all three are honoured instead of forcing one on everyone:\n\n| Path | |\n|---|---|\n| `$VYDANNE_CONFIG_HOME/config.json` | explicit escape hatch (a secrets mount, a shared drive, tests) |\n| `%APPDATA%\\vydanne\\config.json` (Windows)<br>`$XDG_CONFIG_HOME/vydanne/config.json` → `~/.config/vydanne/config.json` | what a Windows or Linux user expects |\n| `~/.appstoreconnect/config.json` | beside the keys — Apple\'s tooling and fastlane already keep the `.p8` in `~/.appstoreconnect/private_keys` on every platform |\n\nShipping under more than one account? Use named profiles, selected with `VYDANNE_PROFILE=client-x` or\npinned per app via `asc: { profile: "client-x" }` in its config — a label, not a secret:\n\n```json\n{ "default": "kupalinka",\n  "profiles": { "kupalinka": { "keyId": "…", "issuerId": "…", "playJsonKeyFile": "~/.config/play/sa.json" },\n                "client-x":  { "keyId": "…", "issuerId": "…" } } }\n```\n\n`vydanne auth` prints what resolved and which source won, masked — run it first when Apple returns a 401.\n\n**2. Describe your app** in a `vydanne.config.mjs` file next to your project:\n\n```js\nexport default {\n  bundleId: "com.example.myapp",\n  primaryLocale: "en-US",\n  platforms: ["IOS"],\n  uiLocales: ["en", "de", "fr"],\n  metadataDir: "fastlane/metadata",\n  rating: "4+",\n};\n```\n\nEvery field is optional except `bundleId` and `primaryLocale`. The ones you reach for next:\n\n| Field | What it\'s for |\n|---|---|\n| `screenshots` | Where your screenshots live, per platform. Defaults to `fastlane/screenshots` + `fastlane/screenshots-macos`. |\n| `localeMap` | Your language codes → Apple\'s, for anything the built-in table misses (`{ nb: "no" }`). An entry may name several listings one language fills (`{ es: ["es-ES", "es-MX"] }`): `bridge` copies that language\'s screenshots into each. |\n| `ageRating` | The content descriptors behind any rating above `4+`. Apple computes the band from them. |\n| `reviewContact` | `{ demoAccountRequired }` — otherwise inferred from whether `review_information/demo_user.txt` exists. |\n| `export` | Export-compliance details. `algorithms` + `statement` are required for `encryption: "standard"`. |\n| `bridge` | `{ out, apple, play, creative }` — which zdymak output folder feeds which store slot, when `dir:` overrides make them differ. `apple.iphoneduo: { dirs, order }` picks the Duo targets and their order; `creative.header` / `creative.search` name the file to carry when zdymak renders two for one slot. |\n| `creative` | `{ dir, searchFromHeader, poster }` — the iOS 27 product page header and search results asset. See [iOS 27](#ios-27-iphone-duo-and-the-product-page-header). |\n| `push` | `{ skip: [...] }` — pipeline steps this app never runs. |\n| `google` | The Play block, including `track`, `images`, `imageLocales`, `manualImages` and `localeMap` (folder codes → Play codes for the purchase text in `fastlane/iap`, merged over vydanne\'s table). |\n| `compare` | `{ approvals }` — the `approvals.json` zdymak\'s `compare` writes. When set, `fill` refuses any screenshot beyond its threshold that the owner has not approved. See [Large screens on Play](#large-screens-on-play). |\n\n### Large screens on Play\n\nPlay\'s 7-inch and 10-inch tablet sets are two slots, `sevenInchScreenshots` and `tenInchScreenshots`, each filled\nfrom its own folder (`bridge` reads zdymak\'s `play-tablet-7` and `play-tablet` output). Play Console\'s third\nlarge-screen set, Chromebook, has no type in the Publishing API (`edits.images` takes phone, 7-inch, 10-inch, TV and\nWear screenshots, the icon, the feature graphic and the TV banner; read 2026-11-03). So `fill` checks the Chromebook\nfolder (`google.manualImages.chromebookScreenshots`, default `marketing/out/play-chromebook-plain`) against Play\'s\nrule, at least four images of 16:9 or 9:16 with each side 1,080 to 7,680 px and no alpha, says it did not push it, and\nnames the folder to upload by hand. A fault in it refuses the fill.\n\nWith `compare: { approvals }` set, a screenshot is sent only when zdymak\'s comparison passed it or the owner approved\nit (its content\'s sha256 is in `references`, `accepted` or `passed`). One shot that is nei'... 35455 more characters,
+    expected: /fastlane\/iap\/<productId>\/<lang>/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/iap-wiring.test.mjs:235:1
+✖ AC-8: `npm run verify` runs a test file for every iap line, AC-1 to AC-7 (0.429583ms)
+  AssertionError [ERR_ASSERTION]: check:iap-wiring is in verify
+      at TestContext.<anonymous> (file:///Users/volha/sources/vydanne/scripts/iap-wiring.test.mjs:238:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'npm run check:docs && npm run check:types && npm run check:config && npm run check:middleware && npm run check:release && npm run check:tracks && npm run check:notes && npm run check:duo && npm run check:creative && npm run check:screenshots && npm run check:play-images && npm run check:play-lang && npm run check:iap-local && npm run check:iap-asc && npm run check:iap-play && npm run check:bridge && npm run check:previews && npm run check:build-id && npm run check:held-build && npm run check:build-commit && npm run check:age-rating',
+    expected: /npm run check:iap-wiring( |$)/,
+    operator: 'match',
+    diff: 'simple'
+  }

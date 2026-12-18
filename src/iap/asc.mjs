@@ -24,26 +24,27 @@ export { ASC_IAP_VERSION_ACTION, ASC_IAP_LOCKED, newestVersion, readAscIap, live
 
 const FIELDS = ["name", "description"];
 
-/** A refusal before any write: every cause named, nothing sent (AC-5, E-1). */
+/** A refusal before any write: every cause named, nothing sent (AC-5, E-1). `where` names the store. */
 export class IapStoreRefusal extends Error {
-  constructor(problems) {
-    super(`vydanne iap: the App Store refused before any write:\n${problems.map((p) => `  - ${p}`).join("\n")}`);
+  constructor(problems, where = "the App Store") {
+    super(`vydanne iap: ${where} refused before any write:\n${problems.map((p) => `  - ${p}`).join("\n")}`);
     this.name = "IapStoreRefusal";
     this.problems = problems;
+    this.where = where;
   }
 }
 
 /** A write the store refused partway: what was written and what is left (E-2). */
 export class IapWriteError extends Error {
-  constructor({ productId, locale, status, detail, written, left }) {
+  constructor({ productId, locale, status, detail, written, left, where = "the App Store", headline }) {
     const list = (xs) => (xs.length ? xs.join(", ") : "none");
     super(
-      `vydanne iap: the App Store refused ${productId} ${locale}: ${status} ${detail}\n` +
+      `vydanne iap: ${headline ?? `${where} refused ${productId} ${locale}: ${status} ${detail}`}\n` +
       `  written: ${list(written)}\n  left: ${list(left)}\n` +
       "  Run it again once the cause is fixed: it writes only what is left.",
     );
     this.name = "IapWriteError";
-    Object.assign(this, { productId, locale, status, detail, written, left });
+    Object.assign(this, { productId, locale, status, detail, written, left, where });
   }
 }
 

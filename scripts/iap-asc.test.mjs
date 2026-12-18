@@ -126,3 +126,85 @@ test('AC-5: text outside the limit refuses before any store call', async () => {
   assert.deepEqual(s.calls, [], 'the store was never called');
 });
 
+test('E-1: a purchase in review refuses the whole run, naming it, before any write', async () => {
+  const OTHER = 'app.kupalinka.katyafm.tip';
+  const s = iapStore({
+    setup: (st) => {
+      st.products[OTHER] = { id: 'IAP-2', attributes: { productId: OTHER, state: 'APPROVED' }, versions: [{ id: 'VER-9', version: 2, state: 'IN_REVIEW', locs: [] }] };
+      st.products['app.kupalinka.katyafm.gift'] = { id: 'IAP-3', attributes: { productId: 'app.kupalinka.katyafm.gift', state: 'WAITING_FOR_REVIEW' }, versions: [] };
+    },
+  });
+  const root = app({ [PID]: { 'en-GB': LIVE, de: DE }, [OTHER]: { 'en-GB': LIVE }, 'app.kupalinka.katyafm.gift': { 'en-GB': LIVE } });
+  const { result } = await run(s, root, { apply: true });
+  assert.ok(result instanceof IapStoreRefusal, String(result));
+  assert.deepEqual(result.problems, [
+    'app.kupalinka.katyafm.gift: the purchase is WAITING_FOR_REVIEW, and its text cannot change until review ends',
+    'app.kupalinka.katyafm.tip: version 2 is IN_REVIEW, and its text cannot change until review ends',
+  ]);
+  assert.deepEqual(writes(s), [], 'KatyaFM\'s own change was not written either');
+});
+
+test('E-2: a write that fails halfway names the languages written, and a second run writes only the rest', async () => {
+  const root = app({ [PID]: { 'en-GB': LIVE, de: DE, fr: FR } });
+  let failing = true;
+  const s = iapStore({ fail: (call) => (failing && call.body?.data?.attributes?.locale === 'fr-FR' ? { status: 409, code: 'ENTITY_ERROR.ATTRIBUTE.INVALID', detail: 'refused for the test' } : null) });
+  const first = await run(s, root, { apply: true });
+  assert.ok(first.result instanceof IapWriteError, String(first.result));
+  assert.deepEqual(first.result.written, [`${PID} de-DE`]);
+  assert.deepEqual(first.result.left, [`${PID} fr-FR`]);
+  assert.match(first.result.message, /written: app\.kupalinka\.katyafm\.full de-DE\n {2}left: app\.kupalinka\.katyafm\.full fr-FR/);
+  assert.match(first.result.message, /409 ENTITY_ERROR\.ATTRIBUTE\.INVALID: refused for the test/);
+
+  failing = false;
+  const before = s.calls.length;
+  const second = await run(s, root, { apply: true });
+  assert.equal(second.result.ok, true, second.out);
+  const w = s.calls.slice(before).filter((x) => x.method !== 'GET');
+  assert.deepEqual(w.map((x) => `${x.method} ${x.path} ${x.body.data.attributes.locale}`), ['POST /v2/inAppPurchaseLocalizations fr-FR'], 'only the rest, in the first run\'s draft');
+  assert.equal(s.state.products[PID].versions.length, 2, 'no second new version');
+});
+
+test('E-6: Belarusian is skipped on the App Store with a line saying so', async () => {
+  const s = iapStore();
+  const { result, out } = await run(s, app({ [PID]: { 'en-GB': LIVE, be: { name: 'Поўная версія', description: 'Кожны занятак любой даўжыні.' } } }), { apply: true });
+  assert.equal(result.ok, true, out);
+  assert.match(out, /be \(Belarusian\): the App Store has no such language, so it is skipped there; it goes to Google Play/);
+  assert.deepEqual(writes(s), [], 'nothing else differs, so nothing is written');
+});
+
+test('E-7: a language in the store with no local file is left alone, never deleted', async () => {
+  const s = iapStore({ setup: (st) => { st.products[PID].versions[0].locs.push({ id: 'LOC-AU', locale: 'en-AU', name: 'Full', description: 'Kept as it is.' }); } });
+  const { result, out } = await run(s, app({ [PID]: { 'en-GB': { ...LIVE, name: 'Full version' } } }), { apply: true });
+  assert.equal(result.ok, true, out);
+  assert.match(out, /en-AU: in the App Store with no local file, left alone/);
+  const w = writes(s);
+  assert.ok(w.every((x) => x.method !== 'DELETE'));
+  assert.ok(w.every((x) => !JSON.stringify(x.body).includes('en-AU')), 'en-AU is never sent');
+  const draft = locs(s, 'VER-2');
+  assert.deepEqual(draft.find((l) => l.locale === 'en-AU'), { id: draft.find((l) => l.locale === 'en-AU').id, locale: 'en-AU', name: 'Full', description: 'Kept as it is.' });
+  assert.equal(draft.find((l) => l.locale === 'en-GB').name, 'Full version');
+});
+
+test('the live text per product, language and field, for diff (S-5), read with GETs only', async () => {
+  const s = iapStore();
+  const c = client(true);
+  const live = await withStore(s, () => liveAscIapText(c, config, [PID, 'app.kupalinka.no-such-product']));
+  assert.deepEqual(live, {
+    products: { [PID]: { 'en-GB': LIVE } },
+    versions: { [PID]: { version: 1, state: 'APPROVED' } },
+    missing: ['app.kupalinka.no-such-product'],
+  });
+  assert.deepEqual(writes(s), []);
+});
+
+test('E-2: a failure names the later products\' languages as left too', async () => {
+  const TIP = 'app.kupalinka.katyafm.tip';
+  const s = iapStore({
+    setup: (st) => { st.products[TIP] = { id: 'IAP-2', attributes: { productId: TIP, state: 'APPROVED' }, versions: [{ id: 'VER-7', version: 1, state: 'PREPARE_FOR_SUBMISSION', locs: [] }] }; },
+    fail: (call) => (call.body?.data?.attributes?.locale === 'de-DE' ? { status: 422, code: 'ENTITY_ERROR', detail: 'refused for the test' } : null),
+  });
+  const { result } = await run(s, app({ [PID]: { 'en-GB': LIVE, de: DE }, [TIP]: { 'en-GB': LIVE } }), { apply: true });
+  assert.ok(result instanceof IapWriteError, String(result));
+  assert.deepEqual(result.written, []);
+  assert.deepEqual(result.left, [`${PID} de-DE`, `${TIP} en-GB`]);
+});

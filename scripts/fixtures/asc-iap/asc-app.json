@@ -1,0 +1,32 @@
+{
+  "name": "asc-app",
+  "method": "GET",
+  "path": "/v1/apps?filter[bundleId]=app.kupalinka.katyafm&limit=1&fields[apps]=bundleId,name,primaryLocale",
+  "status": 200,
+  "body": {
+    "data": [
+      {
+        "type": "apps",
+        "id": "APP-1",
+        "attributes": {
+          "name": "KatyaFM: Yoga & Massage Music",
+          "bundleId": "app.kupalinka.katyafm",
+          "primaryLocale": "en-GB"
+        },
+        "links": {
+          "self": "https://api.appstoreconnect.apple.com/v1/apps/APP-1"
+        }
+      }
+    ],
+    "links": {
+      "self": "https://api.appstoreconnect.apple.com/v1/apps?fields%5Bapps%5D=bundleId%2Cname%2CprimaryLocale&filter%5BbundleId%5D=app.kupalinka.katyafm&limit=1"
+    },
+    "meta": {
+      "paging": {
+        "total": 1,
+        "limit": 1
+      }
+    }
+  },
+  "recorded": "2026-12-18"
+}

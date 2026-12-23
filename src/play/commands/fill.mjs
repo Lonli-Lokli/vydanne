@@ -93,11 +93,17 @@ export async function run(config, client, { lang, imagesFrom } = {}) {
       console.log(green(`fill(play): nothing to change, Play's ${lang} is already this.`));
       return true;
     }
-    // Listing text
+    // Listing text. A PUT replaces the listing, so a field with no local file (the promo video) goes back as it was.
+    const live = new Map();
+    if (everyLang.length) {
+      const r = await client.getListings(editId);
+      if (r.status >= 300) throw new Error(`listings ${r.status}: ${JSON.stringify(r.json).slice(0, 160)}`);
+      for (const { language, ...rest } of r.json.listings ?? []) live.set(language, rest);
+    }
     for (const lang of everyLang) {
       const body = localText(g, lang);
       if (Object.keys(body).length) {
-        const r = await client.putListing(editId, lang, body);
+        const r = await client.putListing(editId, lang, { ...live.get(lang), ...body });
         if (r.status >= 300) throw new Error(`listing ${lang} ${r.status}: ${JSON.stringify(r.json).slice(0, 160)}`);
         console.log(green(`  ${lang}: listing (${Object.keys(body).join(", ")})`));
       }

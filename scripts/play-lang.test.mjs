@@ -166,3 +166,12 @@ test('the flags are refused wherever they would be ignored, so one language neve
     assert.match(r.stderr, why, args.join(' '));
   }
 });
+
+test('a fill of every language gives back the fields no file holds: the promo video stays', async () => {
+  const { config } = app();
+  const client = fakePlay({ dryRun: false, listings: { 'es-419': { ...TEXT, title: 'Viejo', video: 'https://youtu.be/x' } } });
+  await quiet(() => run(config, client));
+  assert.equal(client.held['es-419'].title, 'Juego');
+  assert.equal(client.held['es-419'].video, 'https://youtu.be/x');
+  assert.equal(client.held['en-US'].video, undefined);
+});

@@ -25,7 +25,7 @@ submit anything for review.
 | Set age rating, App Review contact, IAP text | Play **Data Safety** + content-rating questionnaires |
 | Generate the US export-compliance PDF · check everything is complete (`preflight`) | **Press Submit for Review** |
 
-> **It never submits.** That's deliberate — a human should always be the one who ships.
+> **It never submits your app.** That's deliberate — a human should always be the one who ships.
 
 ---
 

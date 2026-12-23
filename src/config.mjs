@@ -9,7 +9,7 @@ import { normalizeMiddleware } from "./middleware.mjs";
 
 // The public config surface — the drift guards assert each key is documented (README/SKILL) and typed
 // (types/index.d.ts). Add a config knob → document + type it, or the guards fail before publish.
-export const CONFIG_KEYS = ["bundleId", "primaryLocale", "asc", "platforms", "uiLocales", "localeMap", "metadataDir", "screenshots", "rating", "ageRating", "categories", "contentRights", "privacy", "iaps", "previews", "creative", "export", "ios", "google", "accessibility", "bridge", "push", "reviewContact", "allowCrossStoreTerms", "buildNumberOffset", "middleware"];
+export const CONFIG_KEYS = ["bundleId", "primaryLocale", "asc", "platforms", "uiLocales", "localeMap", "metadataDir", "screenshots", "rating", "ageRating", "categories", "contentRights", "privacy", "iaps", "previews", "creative", "productPages", "nominations", "export", "ios", "google", "accessibility", "bridge", "push", "reviewContact", "allowCrossStoreTerms", "buildNumberOffset", "middleware"];
 
 // One `vydanne.config.mjs` per app (ESM, like zdymak.config.mjs) — nothing hard-coded. Secrets stay out:
 // credentials resolve from the environment, a gitignored .env, or ~/.appstoreconnect/config.json (see
@@ -108,6 +108,9 @@ export async function loadConfig(p) {
     creative: raw.creative
       ? { dir: raw.creative.dir || null, searchFromHeader: raw.creative.searchFromHeader === true, poster: raw.creative.poster || null }
       : null,
+    // Where the extra product pages (`pages`) and featuring nominations (`nominate`) live; null is the default folder.
+    productPages: raw.productPages ? { dir: raw.productPages.dir || null } : null,
+    nominations: raw.nominations ? { dir: raw.nominations.dir || null } : null,
     export: raw.export || { encryption: "standard" },
     // What the app claims to support, for the Accessibility Nutrition Labels. Passed through RAW and
     // deliberately NOT defaulted: `accessibility` validates its own block and must be able to tell

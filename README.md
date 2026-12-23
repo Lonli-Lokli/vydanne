@@ -15,7 +15,7 @@ upload fails.
 
 vydanne does that typing for you, then **checks your work before Apple or Google does** — and puts
 your build in front of testers on both stores. It stops at the one step that should stay a human's:
-it never submits for review, and never ships to the public.
+it never submits a version for review, and never ships a build to the public.
 
 > *выданне* (Belarusian) — "publishing".
 
@@ -165,6 +165,8 @@ Every field is optional except `bundleId` and `primaryLocale`. The ones you reac
 | `export` | Export-compliance details. `algorithms` + `statement` are required for `encryption: "standard"`. |
 | `bridge` | `{ out, apple, play, creative }` — which zdymak output folder feeds which store slot, when `dir:` overrides make them differ. `apple.iphoneduo: { dirs, order }` picks the Duo targets and their order; `creative.header` / `creative.search` name the file to carry when zdymak renders two for one slot. |
 | `creative` | `{ dir, searchFromHeader, poster }` — the iOS 27 product page header and search results asset. See [iOS 27](#ios-27-iphone-duo-and-the-product-page-header). |
+| `productPages` | `{ dir }` — where the [extra product pages](#extra-product-pages-and-featuring-nominations) live. Default `fastlane/product-pages`. |
+| `nominations` | `{ dir }` — where the featuring nominations live. Default `fastlane/nominations`. |
 | `push` | `{ skip: [...] }` — pipeline steps this app never runs. |
 | `google` | The Play block, including `track`, `images`, `imageLocales`, `manualImages` and `localeMap` (folder codes → Play codes for the purchase text in `fastlane/iap`, merged over vydanne's table). |
 | `compare` | `{ approvals }` — the `approvals.json` zdymak's `compare` writes. When set, `fill` refuses any screenshot beyond its threshold that the owner has not approved. See [Large screens on Play](#large-screens-on-play). |
@@ -254,6 +256,8 @@ already right. `VYDANNE_FLATTEN=1` reads a flat screenshot folder rather than pe
 | `fill` | Uploads your listing text and screenshots. Handles iPhone (including the iPhone Duo set), iPad and Mac. Refuses to upload text that names the other mobile platform, and a screenshot set with more files than Apple allows. |
 | `previews` | Uploads App Preview videos, every locale at once, and waits for all of them together (up to 30 minutes): a delivery Apple marks FAILED fails the run. A `poster` (`HH:MM:SS:FF`) is set only after the video is processed, and only counts once Apple has made a new, non-empty poster image for that frame; without one the run fails, because App Store Connect then shows a tile that never loads (Niva, 2026-10-14: four locales with a 0x0 poster). Leave `poster` out to keep Apple's own frame. `preflight` refuses a configured locale with no preview, or one whose poster image is empty. |
 | `creative` | Places the iOS 27 **product page header** and **search results** asset on the version being prepared, per localization — through Apple's App Asset Library, the only part of the API those slots exist in. Optional; nothing to do without the files. See [iOS 27](#ios-27-iphone-duo-and-the-product-page-header). |
+| `pages` | Makes **extra App Store product pages** (custom product pages) from files, per language, and reads them back. Ends at a draft; `--submit` sends them to App Review without an app version. See [below](#extra-product-pages-and-featuring-nominations). |
+| `nominate` | Writes a **featuring nomination** for Apple's editors as a draft; `--submit` sends it. |
 | `inspect` | Shows the app's current state in the store, including the iPhone Duo set and what the header and search slots show. Read-only. With `--store google` it also lists every track carrying a release — track, versionCode, version name, status, and the rollout percentage of a staged release. |
 | `releases` | Every version this app has ever had, with the build each one shipped, the commit that build number resolves to, and whether that commit is tagged. Read-only. `inspect` cannot answer this — it reports the version in preparation or the live one and nothing behind them. With `--store google` it reports what each track is serving; Play keeps no history of superseded releases, so tag as you release. |
 | `withdraw` | Takes a version back **out of** App Store review so it can be edited — the step `prepare` and `prerelease` both tell you to do by hand. Refuses a **live** version, exactly as `prerelease --store google` refuses the production track: it retrieves what is waiting and never touches what customers have. Undoes a submission; never makes one. Dry run without `--apply`. |
@@ -270,7 +274,7 @@ already right. `VYDANNE_FLATTEN=1` reads a flat screenshot folder rather than pe
 
 For **Google Play**, add `--store google` to `inspect`, `diff`, `preflight`, `fill`, `iap`, or `prerelease`.
 
-`prepare`, `push`, `fill`, `iap`, `previews`, `creative`, `appinfo`, `age-rating`, `review-contact`, `accessibility` and `prerelease`
+`prepare`, `push`, `fill`, `iap`, `previews`, `creative`, `pages`, `nominate`, `appinfo`, `age-rating`, `review-contact`, `accessibility` and `prerelease`
 change the store, so they need [`--apply`](#--apply-or-nothing-happens); without it they report and exit.
 
 ## The release pipeline — the order matters
@@ -652,9 +656,38 @@ touch no store. A malformed entry is an error when the config loads. Middleware 
 lives in, so it is not a sandbox. The same `middleware` key, with the same semantics, is in
 [zdymak](https://github.com/Lonli-Lokli/zdymak), so a check written for one reads the same in the other.
 
+## Extra product pages and featuring nominations
+
+```
+fastlane/product-pages/exam/page.json                    { "name": "Exam", "deepLink": "https://…", "visible": true }
+fastlane/product-pages/exam/en-GB/promotional_text.txt   up to 170 characters
+fastlane/product-pages/exam/en-GB/keywords.txt           words from the LIVE version's keyword field only
+fastlane/product-pages/exam/en-GB/iphone69_01.png        named as for `fill`
+fastlane/nominations/spring.json                         { "name", "type", "description", "publishStartDate", … }
+```
+
+```bash
+npx vydanne pages                                        # what would change
+npx vydanne pages --only exam --apply                    # a draft nobody sees
+npx vydanne pages --only exam --submit --apply           # to App Review, by itself
+npx vydanne pages --only exam --from-git v1.2 --submit --apply   # back as it was at v1.2
+npx vydanne nominate --only spring --submit --apply
+```
+
+The folder is the whole page: a language, text or picture that is not in it comes off the page. An approved page
+is changed in a new version, and the old one stays public until Apple approves that. Search words need no
+review and change at once. `"visible": false` hides a page at once, which is how a page's first version is taken
+back. App preview videos on a page are left as they are. A page is found by its name, so renaming one makes another.
+
+A nomination's keys are Apple's attribute names; `type` is `APP_LAUNCH`, `APP_ENHANCEMENTS` or `NEW_CONTENT`. Apple
+needs `publishStartDate` even for a draft, and asks for three weeks' notice. `--submit` is also needed to change one
+already sent.
+
 ## What vydanne will never do
 
-- **It never submits for review, and never ships to the public.** It *will* put a build in front of
+- **It never submits an app version for review, and never ships a build to the public.** (The two things it
+  can send are the extra product pages and the nominations, only with `--submit --apply`, and a page
+  never takes anything else along in its submission.) It *will* put a build in front of
   your testers — TestFlight internal, or a Play closed track — and point the version you are
   preparing at it. Pressing Submit, promoting to Play production, and distributing to external
   TestFlight (which needs Beta App Review) all stay yours. Those are refusals, not flags: there is

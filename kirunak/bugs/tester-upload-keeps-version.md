@@ -2,6 +2,7 @@
 id: vydanne/tester-upload-keeps-version
 title: A tester upload that leaves the prepared App Store version's build alone
 written: 2026-11-12
+quad-damage: no
 ---
 
 ## Who raised it

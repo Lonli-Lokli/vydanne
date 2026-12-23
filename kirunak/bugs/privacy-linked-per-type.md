@@ -2,6 +2,7 @@
 id: vydanne/privacy-linked-per-type
 title: App Privacy's linked answer per data type
 written: 2026-12-03
+quad-damage: no
 ---
 
 ## Who raised it

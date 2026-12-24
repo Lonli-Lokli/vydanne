@@ -14,6 +14,11 @@ const VERSION = JSON.parse(readFileSync(new URL("../package.json", import.meta.u
 
 const argv = process.argv.slice(2);
 const cmd = argv.shift();
+// Before any option or config is read: asking how a command works must need neither, and must never run it.
+if (["help", "-h", "--help"].includes(cmd) || argv.includes("--help") || argv.includes("-h")) {
+  console.log(helpFor(["help", "-h", "--help"].includes(cmd) ? argv[0] : cmd));
+  process.exit(0);
+}
 const i = argv.indexOf("--config");
 const cfgPath = i >= 0 ? argv[i + 1] : undefined;
 const si = argv.indexOf("--store");
@@ -147,6 +152,16 @@ try {
   process.exit(1);
 }
 
+/** One command's lines out of the usage text, or all of it when there is no such command. */
+function helpFor(command) {
+  const lines = usage().split("\n");
+  const at = lines.findIndex((l) => /^[✎ ] [a-z]/.test(l) && l.slice(2).split(" ")[0] === command);
+  if (at < 0) return usage();
+  const next = lines.findIndex((l, n) => n > at && !l.startsWith(" ".repeat(18)));
+  const writes = lines[at].startsWith("✎") ? "\n\n✎ A dry run unless you add --apply." : "";
+  return `usage: vydanne ${command} [options] [--config vydanne.config.mjs]\n\n${lines.slice(at, next).join("\n")}${writes}`;
+}
+
 function usage() {
   return `vydanne ${VERSION} — App Store Connect + Play prep (companion to zdymak). Ships builds to
 testers; never submits a version for review.
@@ -185,9 +200,11 @@ usage: vydanne <command> [--apply] [--config vydanne.config.mjs]
 ✎ pages           extra App Store product pages, from fastlane/product-pages/<page>/: page.json and,
                   per language, promotional_text.txt, keywords.txt and pictures. Ends at a draft;
                   --submit sends the pages, and only them, to App Review. --only <page> does one;
-                  --from-git <ref> puts a page back as it was at that commit.
+                  --from-git <ref> puts a page back as it was at that commit. On a page already
+                  approved, search words and "visible" need no review: --apply changes them at once.
 ✎ nominate        featuring nominations for Apple's editors, from fastlane/nominations/<name>.json.
-                  Ends at a draft; --submit sends it. --only and --from-git as for \`pages\`.
+                  Ends at a draft; --submit sends it, or changes one already sent. --only <name>
+                  does one; --from-git <ref> uses the files as they were at that commit.
 ✎ iap             in-app purchase names and descriptions, every language, from
                   fastlane/iap/<productId>/<lang>/display_name.txt + description.txt (or the config's
                   iaps): checked against the store's limits, then each product, language and field
@@ -210,6 +227,8 @@ usage: vydanne <command> [--apply] [--config vydanne.config.mjs]
                   or --store google: the .aab to a closed track. Refuses production/review.
   locales         UI -> ASC locale mapping + unsupported
   auth            which credentials resolved, and from where (masked) — run this on a 401
+  version         the version of vydanne itself
+  help            this text; \`vydanne <command> --help\` shows one command's part, and runs nothing
 credentials: env > .env cascade (.env, .env.<mode>, .env.local, .env.<mode>.local) > user config
   CI: ASC_KEY_CONTENT carries the .p8 itself (raw or base64) so no key is written to the runner disk;
   ASC_KEY_PATH points at one. Without either, the key is read from ~/.appstoreconnect/private_keys.

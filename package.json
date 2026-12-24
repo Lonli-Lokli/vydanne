@@ -49,7 +49,7 @@
     "GETTING_STARTED.md"
   ],
   "scripts": {
-    "check:docs": "node scripts/check-docs.mjs",
+    "check:docs": "node scripts/check-docs.mjs && node --test scripts/help.test.mjs",
     "check:types": "tsc --noEmit -p tsconfig.json && node scripts/check-types.mjs",
     "check:config": "node scripts/check-config.mjs",
     "verify": "npm run check:docs && npm run check:types && npm run check:config && npm run check:middleware && npm run check:release && npm run check:tracks && npm run check:notes && npm run check:duo && npm run check:creative && npm run check:screenshots && npm run check:play-images && npm run check:play-lang && npm run check:iap-local && npm run check:iap-asc && npm run check:iap-play && npm run check:iap-wiring && npm run check:iap-diff && npm run check:bridge && npm run check:previews && npm run check:build-id && npm run check:held-build && npm run check:build-commit && npm run check:age-rating && npm run check:pages",

@@ -2,6 +2,8 @@
 id: vydanne/play-data-safety
 title: A Play data-safety command
 written: 2026-12-02
+importance: normal
+importance-why: Google's data form is filled in by hand, so it can disagree with what we tell Apple.
 ---
 
 ## Who raised it

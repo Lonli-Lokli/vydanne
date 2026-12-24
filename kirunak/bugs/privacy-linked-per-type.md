@@ -3,6 +3,8 @@ id: vydanne/privacy-linked-per-type
 title: App Privacy's linked answer per data type
 written: 2026-12-03
 quad-damage: no
+importance: normal
+importance-why: You fill in one app's Apple privacy form from a hand-written note, as the tool cannot print it.
 ---
 
 ## Who raised it

@@ -3,6 +3,8 @@ id: vydanne/tester-upload-keeps-version
 title: A tester upload that leaves the prepared App Store version's build alone
 written: 2026-11-12
 quad-damage: no
+importance: high
+importance-why: A test upload swaps the build your release would ship; it happened to one app.
 ---
 
 ## Who raised it

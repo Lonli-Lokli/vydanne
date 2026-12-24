@@ -2,6 +2,8 @@
 id: vydanne/prepublish-commands
 title: An app's own commands run before any upload, and a failure refuses it
 written: 2026-10-26
+importance: normal
+importance-why: A build that failed its checks can still reach Play testers from the Mac.
 ---
 
 ## Who raised it

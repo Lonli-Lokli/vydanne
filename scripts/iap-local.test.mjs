@@ -34,7 +34,7 @@ const config = (extra = {}) => ({
 });
 const has = (problems, re) => assert.ok(problems.some((p) => re.test(p)), `no problem matches ${re}:\n${problems.join('\n')}`);
 
-test('the 20 KatyaFM folders: each store gets its own codes, Belarusian only on Play with a line (E-6)', () => {
+test('20 language folders: each store gets its own codes, Belarusian only on Play with a line (E-6)', () => {
   const langs = { en: EN };
   for (const l of ['ar', 'be', 'bn', 'de', 'es', 'fr', 'he', 'hi', 'id', 'it', 'ja', 'ko', 'pl', 'pt', 'ru', 'tr', 'uk', 'ur', 'zh']) langs[l] = t(`Name ${l}`);
   const res = readIapText(config(), { root: app({ [PID]: langs }) });
@@ -141,7 +141,7 @@ test('a folder that is no known language refuses; one a config maps onto a code 
 });
 
 test("an app with no file for its primary language uses the config's displayName and description (E-8)", () => {
-  // No fastlane/iap at all, as Niva's and Vinto's purchases are today.
+  // No fastlane/iap at all, as in an app that keeps its purchases in the config.
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vydanne-iap-'));
   const res = readIapText(config({ google: { defaultLocale: 'en-US' } }), { root });
   assert.deepEqual(res.problems, []);

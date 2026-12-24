@@ -113,7 +113,7 @@ export function preflightStore({ placements = [], sets = [] } = {}) {
 const iapFixture = (name) => JSON.parse(fs.readFileSync(new URL(`./fixtures/asc-iap/${name}.json`, import.meta.url), 'utf8'));
 
 /**
- * A fake App Store Connect holding in-app purchases, starting from S-1's recording of KatyaFM's purchase
+ * A fake App Store Connect holding in-app purchases, starting from a recording of a real purchase
  * (`fixtures/asc-iap/`, copied from kirunak/tasks/iap-text/research/recorded): the app `APP-1`, the purchase
  * `IAP-1` (APPROVED), its version `VER-1` (version 1, APPROVED) and one language, `LOC-1` (en-GB). While
  * a record is as recorded, its read answers with the recorded body itself.

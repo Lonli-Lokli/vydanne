@@ -69,7 +69,7 @@ function ipa(dir, id) {
 }
 
 /**
- * An archive like Asilak 1.5 (2014): a Watch app's Info.plist nested deeper, with its own id, stored BEFORE the
+ * An archive like one an app really shipped: a Watch app's Info.plist nested deeper, with its own id, stored BEFORE the
  * app's own, as Xcode's export wrote it.
  */
 function ipaWithWatch(dir, id) {

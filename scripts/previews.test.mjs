@@ -1,4 +1,4 @@
-// `finishPreviews`: an App Preview is done only once Apple has drawn its poster image. Niva's 1.7 previews read
+// `finishPreviews`: an App Preview is done only once Apple has drawn its poster image. One release's previews read
 // COMPLETE with a 0×0 image after their poster was set through the API, and App Store Connect showed tiles that
 // never loaded (2026-10-14). The client here is a script of what App Store Connect answered, read by read.
 //   node --test scripts/previews.test.mjs        (or: npm run check:previews)

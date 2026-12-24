@@ -579,12 +579,12 @@ export declare function runCommand(
     lang?: string;
     /** With `lang`: take its pictures from what Play shows for this language now, not from the repo (`--images-from`). */
     imagesFrom?: string;
-  /** `pages`, `nominate`: this one alone. */
-  only?: string;
-  /** `pages`, `nominate`: send it, not only draft it. Needs `apply` too. */
-  submit?: boolean;
-  /** `pages`, `nominate`: use the files as they were at this commit. */
-  fromGit?: string;
+    /** `pages`, `nominate`: this one alone. */
+    only?: string;
+    /** `pages`, `nominate`: send it, not only draft it. Needs `apply` too. */
+    submit?: boolean;
+    /** `pages`, `nominate`: use the files as they were at this commit. */
+    fromGit?: string;
     /** Shown to middleware as `ctx.argv`. */
     argv?: string[];
   },

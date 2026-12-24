@@ -56,6 +56,12 @@ export default {
   // universal asset; searchFromHeader places it in search results too for a locale with no search file.
   // creative: { dir: "fastlane/creative", searchFromHeader: true, poster: "00:00:02:00" },
 
+  // Extra App Store product pages (`vydanne pages`) and featuring nominations (`vydanne nominate`), both
+  // optional. Set these only when the files are not in the folders shown: <dir>/<page>/page.json with a folder
+  // per language, and <dir>/<name>.json.
+  // productPages: { dir: "fastlane/product-pages" },
+  // nominations: { dir: "fastlane/nominations" },
+
   // Export compliance. `algorithms` and `statement` are REQUIRED when encryption is "standard" — this
   // generates a US export-compliance PDF that makes factual claims, so it will not guess them for you.
   // `filed` stays false until you have actually emailed the report to BIS and the NSA; while it is

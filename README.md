@@ -134,8 +134,8 @@ Shipping under more than one account? Use named profiles, selected with `VYDANNE
 pinned per app via `asc: { profile: "client-x" }` in its config — a label, not a secret:
 
 ```json
-{ "default": "kupalinka",
-  "profiles": { "kupalinka": { "keyId": "…", "issuerId": "…", "playJsonKeyFile": "~/.config/play/sa.json" },
+{ "default": "studio",
+  "profiles": { "studio": { "keyId": "…", "issuerId": "…", "playJsonKeyFile": "~/.config/play/sa.json" },
                 "client-x":  { "keyId": "…", "issuerId": "…" } } }
 ```
 
@@ -254,7 +254,7 @@ already right. `VYDANNE_FLATTEN=1` reads a flat screenshot folder rather than pe
 | `push` | **The whole release, one command**: runs `prepare` → `fill` → `iap` → `previews` → `creative` → `age-rating` → `review-contact` → `accessibility` → `preflight`, in that order, stopping at the first failure. Dry run without `--apply`, like everything else. Ends at a green preflight — it never submits. |
 | `diff` | Shows exactly what's different between your files and what's live — text, screenshots and previews by checksum, the header / search assets by the checksum `creative` records, and in-app purchase text per product, language and field (on Play too, with `--store google`). Nothing is changed — a safe preview. |
 | `fill` | Uploads your listing text and screenshots. Handles iPhone (including the iPhone Duo set), iPad and Mac. Refuses to upload text that names the other mobile platform, and a screenshot set with more files than Apple allows. |
-| `previews` | Uploads App Preview videos, every locale at once, and waits for all of them together (up to 30 minutes): a delivery Apple marks FAILED fails the run. A `poster` (`HH:MM:SS:FF`) is set only after the video is processed, and only counts once Apple has made a new, non-empty poster image for that frame; without one the run fails, because App Store Connect then shows a tile that never loads (Niva, 2026-10-14: four locales with a 0x0 poster). Leave `poster` out to keep Apple's own frame. `preflight` refuses a configured locale with no preview, or one whose poster image is empty. |
+| `previews` | Uploads App Preview videos, every locale at once, and waits for all of them together (up to 30 minutes): a delivery Apple marks FAILED fails the run. A `poster` (`HH:MM:SS:FF`) is set only after the video is processed, and only counts once Apple has made a new, non-empty poster image for that frame; without one the run fails, because App Store Connect then shows a tile that never loads (2026-10-14: four locales with a 0x0 poster). Leave `poster` out to keep Apple's own frame. `preflight` refuses a configured locale with no preview, or one whose poster image is empty. |
 | `creative` | Places the iOS 27 **product page header** and **search results** asset on the version being prepared, per localization — through Apple's App Asset Library, the only part of the API those slots exist in. Optional; nothing to do without the files. See [iOS 27](#ios-27-iphone-duo-and-the-product-page-header). |
 | `pages` | Makes **extra App Store product pages** (custom product pages) from files, per language, and reads them back. Ends at a draft; `--submit` sends them to App Review without an app version. See [below](#extra-product-pages-and-featuring-nominations). |
 | `nominate` | Writes a **featuring nomination** for Apple's editors as a draft; `--submit` sends it. |

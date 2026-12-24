@@ -350,10 +350,27 @@ name, status, and a staged rollout's percentage — for every track that carries
 with no release are omitted. That is the question after any upload, and it could not be answered
 from this tool at all before 0.11.
 
+## `pages` and `nominate` — extra product pages, featuring nominations
+
+App Store only, both optional, both a dry run without `--apply`. `--apply` alone ends at a draft, with one exception:
+**on a page already approved, `keywords.txt` and `visible` need no review and change for the public at once.**
+**`--submit --apply` sends it to Apple, so ask the user before you use it.**
+
+- **A page** is the folder `<productPages.dir>/<page>/` (default `fastlane/product-pages`): `page.json` with `name`
+  (required), `deepLink` and `visible`, and per ASC locale `promotional_text.txt` (170), `keywords.txt` (only words
+  the live version's keyword field has) and pictures named as for `fill`. The folder is the whole page: what is not in
+  it comes off. The `name` is how a page is found again, so a new name makes a new page.
+- **A nomination** is `<nominations.dir>/<name>.json` (default `fastlane/nominations`), with Apple's attribute names:
+  `name` (60), `type` (`APP_LAUNCH`, `APP_ENHANCEMENTS`, `NEW_CONTENT`), `description` (1000) and
+  `publishStartDate` are required; `publishEndDate`, `notes` (500), `deviceFamilies`, `locales`,
+  `supplementalMaterialsUris` (5 links), `hasInAppEvents`, `launchInSelectMarketsFirst` and `preOrderEnabled` are
+  not. Apple asks for three weeks' notice.
+- `--only <page or name>` does one. `--from-git <ref>` uses the files as they were at that commit, to put a page back.
+
 ## `releases` — what shipped, and from which commit
 
 `inspect` reports the version in preparation or the one live now. It structurally cannot show the
-ones behind them, and that gap has already cost: three of Niva's release tags carry messages saying
+ones behind them, and that gap has already cost: three of one game's release tags carry messages saying
 they could not be confirmed *"because historical build numbers are not exposed by vydanne inspect"*,
 and all three were wrong — by 9, 3 and 23 commits. They had been tagged at the commits that bumped
 `MARKETING_VERSION`, which is the intuitive place and the wrong one, because the build is archived
@@ -400,7 +417,7 @@ now, reading none from the repo. Refused outside `fill --store google`.
 
 ## Blank screenshots — the check that had to exist
 
-Palon uploaded a device frame containing pure white and an iOS status bar to a version that reached
+One game uploaded a device frame containing pure white and an iOS status bar to a version that reached
 App Store review, and every existing gate passed it. Presence: the file is there. Naming: it is
 named right. Freshness: it matches the store exactly. A blank file satisfies all three, and the
 chain around it is built to be faithful — zdymak photographs whatever the app draws and reports

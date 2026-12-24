@@ -7,6 +7,7 @@ import { Client } from "../src/client.mjs";
 import { COMMANDS, PLAY_COMMANDS } from "../src/registry.mjs";
 import { yellow } from "../src/util.mjs";
 import { runMiddleware } from "../src/middleware.mjs";
+import { checkSendOptions, sendOptions } from "../src/sendOptions.mjs";
 import { checkLanguageOptions, languageOptions } from "../src/play/oneLanguage.mjs";
 
 const VERSION = JSON.parse(readFileSync(new URL("../package.json", import.meta.url))).version;
@@ -45,6 +46,8 @@ try {
   // Before anything else: a command that ignored `--lang` would push every language where one was asked for.
   const language = languageOptions(argv);
   checkLanguageOptions(language, cmd, store);
+  const sending = sendOptions(argv);
+  checkSendOptions(sending, cmd);
   if (["version", "-v", "--version"].includes(cmd)) {
     console.log(`vydanne ${VERSION}`);
   } else if (cmd === "auth") {
@@ -123,7 +126,7 @@ try {
       const client = spec.client && !local ? new Client({ keyId: cfg.keyId, issuerId: cfg.issuerId, keyPath: cfg.keyPath, keyContent: cfg.keyContent, dryRun }) : null;
       if (dryRun) console.log(yellow(`DRY RUN — '${cmd}' will not change App Store Connect. Add --apply to write.`));
       // altool authenticates on its own rather than through our JWT, so it needs the raw ids.
-      const ok = await run(cfg, client, spec.credentials ? { keyId: cfg.keyId, issuerId: cfg.issuerId } : undefined);
+      const ok = await run(cfg, client, spec.credentials ? { keyId: cfg.keyId, issuerId: cfg.issuerId } : undefined, sending);
       // The count is the point: "nothing happened" is not the same as "nothing would happen", and only the
       // second one means the local state already matches the store.
       if (dryRun && client) {
@@ -146,7 +149,7 @@ try {
 
 function usage() {
   return `vydanne ${VERSION} — App Store Connect + Play prep (companion to zdymak). Ships builds to
-testers; never submits for review.
+testers; never submits a version for review.
 usage: vydanne <command> [--apply] [--config vydanne.config.mjs]
 
   --apply         PERFORM the writes. Without it every store-mutating command below (marked ✎) runs
@@ -179,6 +182,12 @@ usage: vydanne <command> [--apply] [--config vydanne.config.mjs]
                   <creative.dir>/<locale>/header.* and search.* (default fastlane/creative):
                   checked against Apple's live catalog, uploaded once into the Asset Library,
                   placed per localization. Optional; nothing to do without the files.
+✎ pages           extra App Store product pages, from fastlane/product-pages/<page>/: page.json and,
+                  per language, promotional_text.txt, keywords.txt and pictures. Ends at a draft;
+                  --submit sends the pages, and only them, to App Review. --only <page> does one;
+                  --from-git <ref> puts a page back as it was at that commit.
+✎ nominate        featuring nominations for Apple's editors, from fastlane/nominations/<name>.json.
+                  Ends at a draft; --submit sends it. --only and --from-git as for \`pages\`.
 ✎ iap             in-app purchase names and descriptions, every language, from
                   fastlane/iap/<productId>/<lang>/display_name.txt + description.txt (or the config's
                   iaps): checked against the store's limits, then each product, language and field

@@ -9,6 +9,7 @@ import { Client } from "./client.mjs";
 import { loadConfig } from "./config.mjs";
 import { runMiddleware } from "./middleware.mjs";
 import { checkLanguageOptions } from "./play/oneLanguage.mjs";
+import { checkSendOptions } from "./sendOptions.mjs";
 import { COMMANDS, PLAY_COMMANDS } from "./registry.mjs";
 
 export { Client } from "./client.mjs";
@@ -40,6 +41,9 @@ export { DEFAULT_PLAY_IMAGES, PLAY_IMAGE_KIND, playImages } from "./play/images.
  * @param {boolean} [opts.apply]     perform store writes (default false — dry run)
  * @param {string} [opts.lang]       `fill` on google: push this one language alone (the CLI's `--lang`)
  * @param {string} [opts.imagesFrom] with `lang`: its pictures are Play's own for this language (`--images-from`)
+ * @param {string} [opts.only]       `pages`, `nominate`: this one alone (`--only`)
+ * @param {boolean} [opts.submit]    `pages`, `nominate`: send it, not only draft it (`--submit`)
+ * @param {string} [opts.fromGit]    `pages`, `nominate`: the files as they were at this commit (`--from-git`)
  * @param {string[]} [opts.argv]     the command-line arguments to show middleware (default: none)
  */
 export async function runCommand(name, opts = {}) {
@@ -48,6 +52,8 @@ export async function runCommand(name, opts = {}) {
 
   const language = { lang: opts.lang, imagesFrom: opts.imagesFrom };
   checkLanguageOptions(language, name, store);
+  const sending = { only: opts.only, submit: opts.submit === true, fromGit: opts.fromGit };
+  checkSendOptions(sending, name);
 
   const config = opts.config || (await loadConfig(configPath));
   const table = store === "google" ? PLAY_COMMANDS : COMMANDS;
@@ -77,7 +83,7 @@ export async function runCommand(name, opts = {}) {
     const client = spec.client ? new Client({ keyId: config.keyId, issuerId: config.issuerId, keyPath: config.keyPath, keyContent: config.keyContent, dryRun }) : null;
     const { run } = await import(`./commands/${spec.mod}.mjs`);
     // altool authenticates on its own rather than through our JWT, so it needs the raw ids.
-    const ok = await run(config, client, spec.credentials ? { keyId: config.keyId, issuerId: config.issuerId } : undefined);
+    const ok = await run(config, client, spec.credentials ? { keyId: config.keyId, issuerId: config.issuerId } : undefined, sending);
     return { ok: ok !== false, planned: client?.planned ?? [] };
   });
 }

@@ -18,7 +18,8 @@ is the glue** — run it after `zdymak screenshots`/`zdymak build` and before `f
 Skipping it is silent and dangerous: zdymak reports success, vydanne re-uploads whatever was bridged
 LAST time, and the store quietly keeps stale art.
 
-**Never submits for review; never ships to the public.** It *does* upload builds — `prerelease` sends
+**Never submits a version for review; never ships a build to the public.** Only `pages` (extra product pages) and
+`nominate` (featuring nominations) can send, with `--submit --apply`; without `--submit` they end at a draft. It *does* upload builds — `prerelease` sends
 the `.ipa` to TestFlight (internal groups) or the `.aab` to a Play closed track, and points the version
 being prepared at it. What stays human: pressing Submit, Play `production`, and external TestFlight
 (which needs Beta App Review). Those are refusals rather than flags, so there is no argument
@@ -246,7 +247,9 @@ who it's for → honest close. Keep it scannable; lead each bullet with the payo
 
 `fill` (metadata + screenshots, native PATCH/chunked upload — works even at READY_FOR_REVIEW) ·
 `previews` (App Preview videos) · `creative` (iOS 27 product page header + search results asset, via the
-App Asset Library) · `appinfo` (category + content rights) · `age-rating` · `review-contact` · `accessibility` (draft; publish once
+App Asset Library) · `pages` (custom product pages from `fastlane/product-pages/<page>/`, config `productPages.dir`;
+`--only`, `--submit`, `--from-git <ref>` puts one back) · `nominate` (featuring nominations from
+`fastlane/nominations/<name>.json`, config `nominations.dir`) · `appinfo` (category + content rights) · `age-rating` · `review-contact` · `accessibility` (draft; publish once
 live) · `privacy` (prints answers for the UI — the API can't reach Apple's iris host) · `iap` (purchase
 names + descriptions from `fastlane/iap/<productId>/<lang>/`, both stores, dry run until `npx vydanne iap --apply`;
 `VYDANNE_FLATTEN` makes an RGB review screenshot) · `compliance` (US self-classification PDF) · `bridge` (zdymak's output → the folders

@@ -29,6 +29,9 @@ export const COMMANDS = {
   // The iOS 27 product page header and search results asset, through the App Asset Library — the only
   // part of the API those two slots exist in. Optional, per localization, and a no-op without local files.
   creative: { mod: "creative", client: true, writes: true },
+  // Extra product pages and featuring nominations. Both end at a draft; `--submit` sends (src/sendOptions.mjs).
+  pages: { mod: "pages", client: true, writes: true },
+  nominate: { mod: "nominate", client: true, writes: true },
   // In-app purchase names and descriptions, from fastlane/iap/<productId>/<lang>/ (kirunak vydanne/iap-text).
   // VYDANNE_FLATTEN=<png> keeps its old local job (an RGB review screenshot), which needs no credentials.
   iap: { mod: "iap", client: true, writes: true, localWith: "VYDANNE_FLATTEN" },

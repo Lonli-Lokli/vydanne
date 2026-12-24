@@ -37,6 +37,14 @@ export type CommandName =
    */
   | 'creative'
   /**
+   * Extra App Store product pages (custom product pages) from `<productPages.dir>/<page>/`: made, filled per
+   * language with promotional text, pictures and search words, read back. Ends at a draft; `submit` sends the
+   * pages, and only them, to App Review; `fromGit` puts a page back as it was at a commit. Dry run without --apply.
+   */
+  | 'pages'
+  /** Featuring nominations from `<nominations.dir>/<name>.json`: a draft, which `submit` sends to Apple's editors. */
+  | 'nominate'
+  /**
    * In-app purchase names and descriptions, every language, from
    * `fastlane/iap/<productId>/<lang>/display_name.txt` and `description.txt` (or `iaps`), checked against the
    * store's limits, then listed per product, language and field, live text beside new. Dry run without
@@ -414,6 +422,10 @@ export interface VydanneConfig {
   previews?: PreviewSpec[];
   /** The iOS 27 product page header and search results asset — see CreativeConfig. */
   creative?: CreativeConfig;
+  /** Where the extra product pages live, one folder per page. Default 'fastlane/product-pages'. */
+  productPages?: { dir?: string };
+  /** Where the featuring nominations live, one JSON file each. Default 'fastlane/nominations'. */
+  nominations?: { dir?: string };
   export?: ExportConfig;
   /** What the app actually supports, for the Accessibility Nutrition Labels. Required by that command. */
   accessibility?: AccessibilityConfig;
@@ -567,6 +579,12 @@ export declare function runCommand(
     lang?: string;
     /** With `lang`: take its pictures from what Play shows for this language now, not from the repo (`--images-from`). */
     imagesFrom?: string;
+  /** `pages`, `nominate`: this one alone. */
+  only?: string;
+  /** `pages`, `nominate`: send it, not only draft it. Needs `apply` too. */
+  submit?: boolean;
+  /** `pages`, `nominate`: use the files as they were at this commit. */
+  fromGit?: string;
     /** Shown to middleware as `ctx.argv`. */
     argv?: string[];
   },

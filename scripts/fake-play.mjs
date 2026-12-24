@@ -3,8 +3,8 @@
 // (src/play/client.mjs), and it records every request, so a test can assert that a dry run sent nothing but GETs.
 // Not a test file itself.
 //
-// It starts from S-1's recording of KatyaFM's product (`fixtures/play-iap/`, copied from
-// kirunak/tasks/iap-text/research/recorded, the same JSON on one line): `app.kupalinka.katyafm.full`, one listing (en-GB), one purchase
+// It starts from a recording of a real product (`fixtures/play-iap/`, copied from
+// kirunak/tasks/iap-text/research/recorded, the same JSON on one line): `com.example.yoga.full`, one listing (en-GB), one purchase
 // option `buy` with 174 regional prices, `regionsVersion.version` 2026/01. While a product is as recorded, its GET
 // answers with the recorded body itself; an unknown product answers the recorded 404, and the old `inappproducts`
 // path the recorded 403.
@@ -26,7 +26,7 @@ import { PlayClient } from '../src/play/client.mjs';
 
 const fixture = (name) => JSON.parse(fs.readFileSync(new URL(`./fixtures/play-iap/${name}.json`, import.meta.url), 'utf8'));
 
-export const PACKAGE = 'app.kupalinka.katyafm';
+export const PACKAGE = 'com.example.yoga';
 export const playClient = (dryRun) => new PlayClient('test-token', PACKAGE, dryRun);
 
 export function playStore({ setup, fail, afterPatch, listingsPatch = 'replace' } = {}) {

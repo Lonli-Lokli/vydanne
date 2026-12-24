@@ -1,6 +1,6 @@
 // The App Store side of `iap` (kirunak vydanne/iap-text S-3), one test per line of the task it covers:
 // AC-1, AC-2, AC-3, AC-5, E-1, E-2, E-6, E-7, and the live-text read S-5's `diff` takes. It runs through the
-// REAL client (src/client.mjs) against `iapStore`, which starts from S-1's recording of KatyaFM's purchase;
+// REAL client (src/client.mjs) against `iapStore`, which starts from a recording of a real purchase;
 // the write answers, drafts and review states are built by hand from research/stores.md (see fake-asc.mjs).
 //   node --test scripts/iap-asc.test.mjs        (or: npm run check:iap-asc)
 import test from 'node:test';
@@ -12,11 +12,11 @@ import { iapStore, withStore, quietly, client } from './fake-asc.mjs';
 import { runAscIap, liveAscIapText, IapStoreRefusal, IapWriteError } from '../src/iap/asc.mjs';
 import { IapTextError } from '../src/iap/local.mjs';
 
-const PID = 'app.kupalinka.katyafm.full';
+const PID = 'com.example.yoga.full';
 const LIVE = { name: 'The full version', description: 'Every class at any length, paid once.' };
 const DE = { name: 'Die Vollversion', description: 'Jede Stunde in jeder Länge, einmal bezahlt.' };
 const FR = { name: 'La version complète', description: 'Chaque séance, toute durée, payée une fois.' };
-const config = { bundleId: 'app.kupalinka.katyafm', primaryLocale: 'en-GB' };
+const config = { bundleId: 'com.example.yoga', primaryLocale: 'en-GB' };
 
 /** An app folder whose purchase files are `{ [productId]: { [folder]: { name, description } } }`. */
 function app(products) {
@@ -47,7 +47,7 @@ test('AC-1: a dry run lists each product, language and field, live text beside n
   const { result, out, c } = await run(s, root);
   assert.equal(result.ok, true, out);
   assert.deepEqual(writes(s), [], 'nothing but reads left the process');
-  assert.match(out, /IAP app\.kupalinka\.katyafm\.full \(App Store\): version 1 is APPROVED, so a new draft version/);
+  assert.match(out, /IAP com\.example\.yoga\.full \(App Store\): version 1 is APPROVED, so a new draft version/);
   assert.match(out, /en-GB description: "Every class at any length, paid once\." -> "Every class, any length, paid once\."/);
   assert.match(out, /de-DE name: \(none\) -> "Die Vollversion" \(new language\)/);
   assert.match(out, /de-DE description: \(none\) -> "Jede Stunde/);
@@ -85,7 +85,7 @@ test('AC-2: a run whose text matches the store makes no version', async () => {
   assert.equal(result.ok, true, out);
   assert.deepEqual(writes(s), []);
   assert.equal(s.state.products[PID].versions.length, 1);
-  assert.match(out, /IAP app\.kupalinka\.katyafm\.full \(App Store\): [^\n]*nothing to change/);
+  assert.match(out, /IAP com\.example\.yoga\.full \(App Store\): [^\n]*nothing to change/);
 });
 
 test('AC-3: an approved purchase gets its text in a new draft version, and the run says the old text stays on sale', async () => {
@@ -112,10 +112,10 @@ test('AC-3: a draft version is filled, and no second version is made', async () 
 
 test('AC-5: a product not in the store refuses before any write, naming it (the recorded empty answer)', async () => {
   const s = iapStore();
-  const root = app({ [PID]: { 'en-GB': LIVE, de: DE }, 'app.kupalinka.no-such-product': { 'en-GB': LIVE } });
+  const root = app({ [PID]: { 'en-GB': LIVE, de: DE }, 'com.example.no-such-product': { 'en-GB': LIVE } });
   const { result } = await run(s, root, { apply: true });
   assert.ok(result instanceof IapStoreRefusal, String(result));
-  assert.deepEqual(result.problems, ['app.kupalinka.no-such-product: no such in-app purchase in the App Store (create it in App Store Connect first)']);
+  assert.deepEqual(result.problems, ['com.example.no-such-product: no such in-app purchase in the App Store (create it in App Store Connect first)']);
   assert.deepEqual(writes(s), []);
 });
 
@@ -127,21 +127,21 @@ test('AC-5: text outside the limit refuses before any store call', async () => {
 });
 
 test('E-1: a purchase in review refuses the whole run, naming it, before any write', async () => {
-  const OTHER = 'app.kupalinka.katyafm.tip';
+  const OTHER = 'com.example.yoga.tip';
   const s = iapStore({
     setup: (st) => {
       st.products[OTHER] = { id: 'IAP-2', attributes: { productId: OTHER, state: 'APPROVED' }, versions: [{ id: 'VER-9', version: 2, state: 'IN_REVIEW', locs: [] }] };
-      st.products['app.kupalinka.katyafm.gift'] = { id: 'IAP-3', attributes: { productId: 'app.kupalinka.katyafm.gift', state: 'WAITING_FOR_REVIEW' }, versions: [] };
+      st.products['com.example.yoga.gift'] = { id: 'IAP-3', attributes: { productId: 'com.example.yoga.gift', state: 'WAITING_FOR_REVIEW' }, versions: [] };
     },
   });
-  const root = app({ [PID]: { 'en-GB': LIVE, de: DE }, [OTHER]: { 'en-GB': LIVE }, 'app.kupalinka.katyafm.gift': { 'en-GB': LIVE } });
+  const root = app({ [PID]: { 'en-GB': LIVE, de: DE }, [OTHER]: { 'en-GB': LIVE }, 'com.example.yoga.gift': { 'en-GB': LIVE } });
   const { result } = await run(s, root, { apply: true });
   assert.ok(result instanceof IapStoreRefusal, String(result));
   assert.deepEqual(result.problems, [
-    'app.kupalinka.katyafm.gift: the purchase is WAITING_FOR_REVIEW, and its text cannot change until review ends',
-    'app.kupalinka.katyafm.tip: version 2 is IN_REVIEW, and its text cannot change until review ends',
+    'com.example.yoga.gift: the purchase is WAITING_FOR_REVIEW, and its text cannot change until review ends',
+    'com.example.yoga.tip: version 2 is IN_REVIEW, and its text cannot change until review ends',
   ]);
-  assert.deepEqual(writes(s), [], 'KatyaFM\'s own change was not written either');
+  assert.deepEqual(writes(s), [], 'the first product\'s own change was not written either');
 });
 
 test('E-2: a write that fails halfway names the languages written, and a second run writes only the rest', async () => {
@@ -152,7 +152,7 @@ test('E-2: a write that fails halfway names the languages written, and a second 
   assert.ok(first.result instanceof IapWriteError, String(first.result));
   assert.deepEqual(first.result.written, [`${PID} de-DE`]);
   assert.deepEqual(first.result.left, [`${PID} fr-FR`]);
-  assert.match(first.result.message, /written: app\.kupalinka\.katyafm\.full de-DE\n {2}left: app\.kupalinka\.katyafm\.full fr-FR/);
+  assert.match(first.result.message, /written: com\.example\.yoga\.full de-DE\n {2}left: com\.example\.yoga\.full fr-FR/);
   assert.match(first.result.message, /409 ENTITY_ERROR\.ATTRIBUTE\.INVALID: refused for the test/);
 
   failing = false;
@@ -188,17 +188,17 @@ test('E-7: a language in the store with no local file is left alone, never delet
 test('the live text per product, language and field, for diff (S-5), read with GETs only', async () => {
   const s = iapStore();
   const c = client(true);
-  const live = await withStore(s, () => liveAscIapText(c, config, [PID, 'app.kupalinka.no-such-product']));
+  const live = await withStore(s, () => liveAscIapText(c, config, [PID, 'com.example.no-such-product']));
   assert.deepEqual(live, {
     products: { [PID]: { 'en-GB': LIVE } },
     versions: { [PID]: { version: 1, state: 'APPROVED' } },
-    missing: ['app.kupalinka.no-such-product'],
+    missing: ['com.example.no-such-product'],
   });
   assert.deepEqual(writes(s), []);
 });
 
 test('E-2: a failure names the later products\' languages as left too', async () => {
-  const TIP = 'app.kupalinka.katyafm.tip';
+  const TIP = 'com.example.yoga.tip';
   const s = iapStore({
     setup: (st) => { st.products[TIP] = { id: 'IAP-2', attributes: { productId: TIP, state: 'APPROVED' }, versions: [{ id: 'VER-7', version: 1, state: 'PREPARE_FOR_SUBMISSION', locs: [] }] }; },
     fail: (call) => (call.body?.data?.attributes?.locale === 'de-DE' ? { status: 422, code: 'ENTITY_ERROR', detail: 'refused for the test' } : null),

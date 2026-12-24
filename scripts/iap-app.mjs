@@ -8,11 +8,11 @@ import { withStore, quietly, client } from './fake-asc.mjs';
 import { withPlayStore, playClient } from './fake-play.mjs';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const PID = 'app.kupalinka.katyafm.full';
+export const PID = 'com.example.yoga.full';
 export const LIVE = { name: 'The full version', description: 'Every class at any length, paid once.' };
 export const DE = { name: 'Die Vollversion', description: 'Jede Stunde in jeder Länge, einmal bezahlt.' };
 export const CHANGED = { ...LIVE, description: 'Every class, any length, paid once.' };
-export const config = { bundleId: 'app.kupalinka.katyafm', primaryLocale: 'en-GB', platforms: ['IOS'], google: { defaultLocale: 'en-GB', metadataDir: 'fastlane/metadata/android' } };
+export const config = { bundleId: 'com.example.yoga', primaryLocale: 'en-GB', platforms: ['IOS'], google: { defaultLocale: 'en-GB', metadataDir: 'fastlane/metadata/android' } };
 
 /** An app folder whose purchase files are `{ [productId]: { [folder]: { name, description } } }`. */
 export function app(products = {}) {

@@ -122,7 +122,7 @@ test('AC-6: push --apply writes the purchase text with the rest', async () => {
 
 test('AC-6: a purchase the store does not have stops push at iap, before any later step', async () => {
   const s = iapStore();
-  const { result, out, ran } = await pushWith(s, app({ 'app.kupalinka.katyafm.nothere': { 'en-GB': LIVE } }));
+  const { result, out, ran } = await pushWith(s, app({ 'com.example.yoga.nothere': { 'en-GB': LIVE } }));
   assert.equal(result, false);
   assert.deepEqual(ran, ['prepare', 'fill', 'iap']);
   assert.match(out, /push: stopped at `iap`/);

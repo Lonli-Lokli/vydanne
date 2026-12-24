@@ -1,1 +1,1 @@
-{"name":"play-inappproduct-legacy","method":"GET","path":"/applications/app.kupalinka.katyafm/inappproducts/app.kupalinka.katyafm.full","status":403,"body":{"error":{"code":403,"message":"Please migrate to the new publishing API.","status":"PERMISSION_DENIED"}},"recorded":"2026-12-18"}
+{"name":"play-inappproduct-legacy","method":"GET","path":"/applications/com.example.yoga/inappproducts/com.example.yoga.full","status":403,"body":{"error":{"code":403,"message":"Please migrate to the new publishing API.","status":"PERMISSION_DENIED"}},"recorded":"2026-12-18"}

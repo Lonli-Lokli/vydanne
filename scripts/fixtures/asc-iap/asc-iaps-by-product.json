@@ -1,7 +1,7 @@
 {
   "name": "asc-iaps-by-product",
   "method": "GET",
-  "path": "/v1/apps/APP-1/inAppPurchasesV2?filter[productId]=app.kupalinka.katyafm.full&include=versions&limit[versions]=50",
+  "path": "/v1/apps/APP-1/inAppPurchasesV2?filter[productId]=com.example.yoga.full&include=versions&limit[versions]=50",
   "status": 200,
   "body": {
     "data": [
@@ -10,7 +10,7 @@
         "id": "IAP-1",
         "attributes": {
           "name": "The full version",
-          "productId": "app.kupalinka.katyafm.full",
+          "productId": "com.example.yoga.full",
           "inAppPurchaseType": "NON_CONSUMABLE",
           "state": "APPROVED",
           "reviewNote": "A non-consumable that opens every class length. Without it every class type plays, each session up to 10 minutes. Quickest way to it: open Settings (the gear at the top right) and tap Get the full version. Or on Home tap Length, choose 1 h (or any length over 10 minutes), then Get the full version. Restore purchases is on the same screen and in Settings. No account is needed; test it in the StoreKit sandbox.",
@@ -130,7 +130,7 @@
       }
     ],
     "links": {
-      "self": "https://api.appstoreconnect.apple.com/v1/apps/APP-1/inAppPurchasesV2?filter%5BproductId%5D=app.kupalinka.katyafm.full&include=versions&limit%5Bversions%5D=50"
+      "self": "https://api.appstoreconnect.apple.com/v1/apps/APP-1/inAppPurchasesV2?filter%5BproductId%5D=com.example.yoga.full&include=versions&limit%5Bversions%5D=50"
     },
     "meta": {
       "paging": {

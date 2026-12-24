@@ -2,7 +2,7 @@
 // AC-4 (a second run, and a request body with no price), AC-5, E-2, E-7 (a language the files lack survives the
 // patch, whether Google replaces or appends the list, U-6), D-6 (live at once), and the per-field read S-5's
 // `diff` takes. It runs through the REAL PlayClient (src/play/client.mjs) against `playStore`, which starts from
-// S-1's recording of KatyaFM's product; the PATCH answers are built by hand from research/stores.md (fake-play.mjs).
+// a recording of a real product; the PATCH answers are built by hand from research/stores.md (fake-play.mjs).
 //   node --test scripts/iap-play.test.mjs        (or: npm run check:iap-play)
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,8 +15,8 @@ import { runPlayIap, livePlayIapText } from '../src/iap/play.mjs';
 import { IapStoreRefusal, IapWriteError } from '../src/iap/asc.mjs';
 import { IapTextError } from '../src/iap/local.mjs';
 
-const PID = 'app.kupalinka.katyafm.full';
-const EXTRA = 'app.kupalinka.katyafm.extra';
+const PID = 'com.example.yoga.full';
+const EXTRA = 'com.example.yoga.extra';
 const LIVE = { name: 'The full version', description: 'Every class at any length, paid once.' };
 const DE = { name: 'Die Vollversion', description: 'Jede Stunde in jeder Länge, einmal bezahlt.' };
 const FR = { name: 'La version complète', description: 'Chaque séance, toute durée, payée une fois.' };
@@ -57,7 +57,7 @@ test('AC-1, D-6: a dry run lists each product, language and field, live text bes
   const { result, out, c } = await run(s, root);
   assert.equal(result.ok, true, out);
   assert.deepEqual(writes(s), [], 'nothing but reads left the process');
-  assert.match(out, /IAP app\.kupalinka\.katyafm\.full \(Google Play\): 2 languages to write/);
+  assert.match(out, /IAP com\.example\.yoga\.full \(Google Play\): 2 languages to write/);
   assert.match(out, /en-GB description: "Every class at any length, paid once\." -> "Every class, any length, paid once\."/);
   assert.match(out, /de-DE name: \(none\) -> "Die Vollversion" \(new language\)/);
   assert.match(out, /de-DE description: \(none\) -> "Jede Stunde/);
@@ -98,7 +98,7 @@ test('AC-4: the PATCH names only the listings, on the lowercase path, and its bo
   const [patch, ...more] = writes(s);
   assert.deepEqual(more, [], 'one request per product');
   assert.equal(patch.method, 'PATCH');
-  assert.equal(patch.pathname, `/androidpublisher/v3/applications/app.kupalinka.katyafm/onetimeproducts/${PID}`);
+  assert.equal(patch.pathname, `/androidpublisher/v3/applications/com.example.yoga/onetimeproducts/${PID}`);
   assert.deepEqual(patch.query, { updateMask: 'listings', 'regionsVersion.version': '2026/01' }, 'no allowMissing, no latencyTolerance');
   assert.deepEqual(Object.keys(patch.body).sort(), ['listings', 'packageName', 'productId']);
   assert.doesNotMatch(patch.rawBody, /price|purchaseOption|regional|currencyCode|units|nanos|tax/i, 'no price in the request body');
@@ -123,7 +123,7 @@ test('E-7, U-6: if Google appends the list instead of replacing it, the write is
   const s = playStore({ listingsPatch: 'append' });
   const { result } = await run(s, root, { apply: true });
   assert.ok(result instanceof IapWriteError, String(result));
-  assert.match(result.message, /Google Play refused app\.kupalinka\.katyafm\.full/);
+  assert.match(result.message, /Google Play refused com\.example\.yoga\.full/);
   assert.match(result.message, /duplicate/);
   assert.deepEqual(result.written, []);
   assert.deepEqual(result.left, [`${PID} de-DE`]);
@@ -131,12 +131,12 @@ test('E-7, U-6: if Google appends the list instead of replacing it, the write is
 });
 
 test('AC-5: a product not in the store refuses before any write, naming it', async () => {
-  const root = app({ [PID]: { de: DE }, 'app.kupalinka.no-such-product': { 'en-GB': LIVE } });
+  const root = app({ [PID]: { de: DE }, 'com.example.no-such-product': { 'en-GB': LIVE } });
   const s = playStore();
   const { result } = await run(s, root, { apply: true });
   assert.ok(result instanceof IapStoreRefusal, String(result));
   assert.match(result.message, /Google Play refused before any write/);
-  assert.match(result.message, /app\.kupalinka\.no-such-product: no such one-time product on Google Play/);
+  assert.match(result.message, /com\.example\.no-such-product: no such one-time product on Google Play/);
   assert.deepEqual(writes(s), [], 'not even the product that exists was written');
 });
 
@@ -145,7 +145,7 @@ test('AC-5, U-9: a product the store will not read refuses before any write, nam
   const s = playStore({ setup: (st) => { st.refuseRead[PID] = { status: 403, message: 'Please migrate to the new publishing API.' }; } });
   const { result } = await run(s, root, { apply: true });
   assert.ok(result instanceof IapStoreRefusal, String(result));
-  assert.match(result.message, /app\.kupalinka\.katyafm\.full: Google Play would not read it: 403 Please migrate/);
+  assert.match(result.message, /com\.example\.yoga\.full: Google Play would not read it: 403 Please migrate/);
   assert.deepEqual(writes(s), []);
 });
 
@@ -169,7 +169,7 @@ test('E-2: a write that fails halfway says which languages were written, and a s
   assert.deepEqual(first.result.written, [`${EXTRA} de-DE`]);
   assert.deepEqual(first.result.left, [`${PID} de-DE`, `${PID} fr-FR`]);
   assert.match(first.result.message, /500 .*Internal error/);
-  assert.match(first.result.message, /written: app\.kupalinka\.katyafm\.extra de-DE/);
+  assert.match(first.result.message, /written: com\.example\.yoga\.extra de-DE/);
 
   down = false;
   const before = s.calls.length;
@@ -195,10 +195,10 @@ test('read back: a store that loses a language after the patch is an error namin
 test('the live text per product, language and field, for diff', async () => {
   const s = playStore({ setup: (st) => { st.products[PID].listings.push({ languageCode: 'es-419', ...ES }); } });
   const c = playClient(true);
-  const live = await withPlayStore(s, () => livePlayIapText(c, config, [PID, 'app.kupalinka.no-such-product']));
+  const live = await withPlayStore(s, () => livePlayIapText(c, config, [PID, 'com.example.no-such-product']));
   assert.deepEqual(live, {
     products: { [PID]: { 'en-GB': LIVE, 'es-419': { name: ES.title, description: ES.description } } },
-    missing: ['app.kupalinka.no-such-product'],
+    missing: ['com.example.no-such-product'],
     unreadable: {},
   });
   assert.deepEqual(writes(s), []);

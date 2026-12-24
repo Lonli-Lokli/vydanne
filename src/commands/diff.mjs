@@ -139,7 +139,7 @@ async function mediaDiff(config, client, platform, verLocs) {
   // one-local-vs-one-remote reads "in sync" however different the videos are, so a re-rendered App
   // Preview reported nothing to do. `uploadAsset` commits md5(bytes) as sourceFileChecksum for
   // previews exactly as it does for screenshots, so the same comparison is available for free.
-  // Every locale a spec names, not just the primary: Niva (2026-10-14) had a preview in 5 of its 21
+  // Every locale a spec names, not just the primary: one game (2026-10-14) had a preview in 5 of its 21
   // configured locales, and a primary-only comparison reported "in sync" about the other sixteen.
   const specs = (config.previews || []).filter((s) => s.platform === platform);
   const prevLocales = [...new Set(specs.flatMap((s) => s.locales || [config.primaryLocale]))];

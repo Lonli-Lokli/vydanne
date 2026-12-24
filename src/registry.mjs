@@ -42,7 +42,7 @@ export const COMMANDS = {
   inspect: { mod: "inspect", client: true },
   // Version HISTORY, which `inspect` structurally cannot show — it reports the version in
   // preparation or the live one and nothing behind them. Read-only, and the reason it exists is on
-  // the record: three of Niva's release tags say in their own messages that they could not be
+  // the record: three of one game's release tags say in their own messages that they could not be
   // confirmed "because historical build numbers are not exposed by vydanne inspect", and all three
   // were wrong. The data was always one query away.
   releases: { mod: "releases", client: true },

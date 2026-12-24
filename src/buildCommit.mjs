@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 /**
  * **Which commit a shipped build number names** — for repos whose build number is a commit count.
  *
- * That is the convention across the kupalinka portfolio: Android's `versionCode` comes from
+ * That is a common convention: Android's `versionCode` comes from
  * `git rev-list --count HEAD` in `composeApp/build.gradle.kts`, and iOS's `CURRENT_PROJECT_VERSION`
  * from a `Scripts/build-number.sh` that runs the same command. It makes a store's build number a
  * REVERSIBLE fact, which is the only reason a release tag is worth anything: symbolicating a crash
@@ -37,7 +37,7 @@ import { execFileSync } from "node:child_process";
  * commit is SEARCHED for instead, along HEAD's first-parent line (the mainline a release is cut
  * from), where the count grows with every step, so a binary search needs a dozen `rev-list` calls;
  * a count no mainline commit carries (a build cut on a side branch since merged) falls back to the
- * other commits, nearest the Nth line first. Vodar's build 797 was refused for a year's worth of
+ * other commits, nearest the Nth line first. One game's build 797 was refused for a year's worth of
  * merges before this (its Nth line had 777 ancestors).
  *
  * It has already caught a real one — a build numbered `1` sitting in App Store Connect above a 131,
@@ -132,7 +132,7 @@ function commitWithCount(order, n) {
 /**
  * **A build number that did not grow is not a commit count**, whatever `rev-list` says about it.
  *
- * This exists because the count check alone is not enough, and the hole is not hypothetical: Vodar's
+ * This exists because the count check alone is not enough, and the hole is not hypothetical: one game's
  * pending 1.2 is attached to a build numbered `1`, sitting in App Store Connect above a 131. One
  * genuinely IS the ancestor count of the repo's first commit, so [commitForBuild] verified it and
  * cheerfully named a commit from the week the project started — a confident, wrong answer of exactly

@@ -4,7 +4,7 @@ import zlib from "node:zlib";
 /**
  * **Is this store screenshot a picture of nothing?**
  *
- * Palon shipped one. `store-assets/appstore-iphone-6.9/05-buildinglight.png` is a device frame
+ * One game shipped one. `store-assets/appstore-iphone-6.9/05-buildinglight.png` is a device frame
  * containing pure white and an iOS status bar — no board, no header, no queue — and it was uploaded
  * to a version that reached App Store review. Nothing in the chain could have noticed: zdymak
  * photographs whatever the app draws and reports success, the asset bridge copies what it is
@@ -16,12 +16,12 @@ import zlib from "node:zlib";
  *
  * ### It measures the CENTRE, and that is what makes the number mean something
  *
- * Measured across Palon's four asset sets, distinct colours over the whole frame do not separate:
+ * Measured across that game's four asset sets, distinct colours over the whole frame do not separate:
  * the caption band and its gradient contribute thousands of their own, so the blank frame scored
  * 1821 against 7283 for a good one — a real gap, but one that depends entirely on how much
  * decoration a game's frame happens to carry. Over the middle of the image, where the device screen
  * sits, the same files score **28 against 3256–6811**. The quietest genuine screenshot in the
- * portfolio (Palon's Android `fresh`, a nearly empty opening board) scores 408.
+ * sets (its Android `fresh`, a nearly empty opening board) scores 408.
  *
  * Those are full-pixel counts over the crop; the implementation samples every second pixel, which
  * scales them down but not the separation. See [BLANK_BELOW] for the figures the threshold is

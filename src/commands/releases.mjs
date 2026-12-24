@@ -5,7 +5,7 @@ import { green, yellow } from "../util.mjs";
  * **Every version this app has ever had on the App Store, with the build each one shipped.**
  *
  * `inspect` cannot answer this and never could: it reports the version in preparation, or the live
- * one, and nothing behind them. That gap has a cost on the record — three of Niva's release tags
+ * one, and nothing behind them. That gap has a cost on the record — three of one game's release tags
  * carry messages saying so in their own words, *"Not confirmed against App Store Connect:
  * historical build numbers are not exposed by vydanne inspect"* — and all three turned out to be
  * wrong, by 9, 3 and 23 commits. They had been tagged at the commits that bumped

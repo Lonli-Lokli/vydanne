@@ -1,7 +1,7 @@
 // `fill --store google --lang <code> [--images-from <lang>]`: ONE Play language, and no other.
 //
 // A plain fill pushes every listing folder, so adding a language also publishes whatever the other folders hold that
-// Play does not show yet: the next release's text, art nobody has shipped. Niva's es-419 (2026-12-08) was one new
+// Play does not show yet: the next release's text, art nobody has shipped. One game's es-419 (2026-12-08) was one new
 // language behind 131 such differences. `--images-from` is the same protection for the pictures: they come from what
 // Play shows for another language now, and the repo's own are not read.
 import crypto from "node:crypto";

@@ -107,7 +107,7 @@ export async function run(config, client) {
     // By CONTENT, not by count — the same comparison `diff` runs (src/screenshots.mjs), so the two
     // cannot disagree about what "in sync" means. The count-only check that replaced called a STALE
     // set green: a full local recapture left three-local-vs-three-remote, preflight said "no blockers",
-    // and the submission would have shipped the old art — which is precisely the state Niva sat in with
+    // and the submission would have shipped the old art — which is precisely the state one game sat in with
     // store screenshots still showing a three-tier selector the app no longer had.
     //
     // Restricting that to `primaryLocale` left the same hole open one locale over, and `bridge` widened
@@ -134,7 +134,7 @@ export async function run(config, client) {
         const slot = dt.replace("APP_", "");
 
         // IS THERE A SCREEN IN THE SCREENSHOT? Every other check here is about presence, naming and
-        // freshness, and a blank file passes all three perfectly — which is how Palon uploaded a
+        // freshness, and a blank file passes all three perfectly — which is how one game uploaded a
         // device frame containing pure white and an iOS status bar to a version that reached App
         // Store review. zdymak photographs whatever the app draws and reports success, the bridge
         // copies what it is handed, `fill` uploads it. This is the only place in the chain that

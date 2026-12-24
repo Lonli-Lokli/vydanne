@@ -124,7 +124,7 @@ export async function run(config, client) {
   const { json } = await client.get(`/v1/apps/${client.appId}/accessibilityDeclarations?limit=50`);
   // Per family: the DRAFT to edit, and the PUBLISHED one it would replace. Apple refuses any change to a
   // published declaration (409, "can only be modified while in a 'DRAFT' state"): a correction is a new
-  // draft, and publishing it replaces the old one. Found correcting Niva's Larger Text, 2026-10-05.
+  // draft, and publishing it replaces the old one. Found correcting a game's Larger Text, 2026-10-05.
   const drafts = {};
   const published = {};
   for (const d of json.data || []) {

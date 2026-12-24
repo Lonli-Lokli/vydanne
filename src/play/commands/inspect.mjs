@@ -31,7 +31,7 @@ export async function run(config, client) {
     // an upload it happily reports the new build and nothing else. The track's `releases` endpoint
     // reports reality: the build in review AND the older one still serving testers underneath it,
     // because a new build does not reach anyone until review passes. Reporting the edit view alone
-    // said a release was live when nobody had it (measured on Niva, 2026-09-05).
+    // said a release was live when nobody had it (measured on a live game, 2026-09-05).
     //
     // So the edit is used only to enumerate track NAMES; every state below comes from the
     // non-edit endpoint.

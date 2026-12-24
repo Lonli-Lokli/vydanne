@@ -94,7 +94,7 @@ export async function run(config, client) {
 
 /**
  * What preflight asks of the previews `config.previews` names, for one platform's version: that every configured
- * locale has its preview, processed, with a poster image. Preflight never looked at previews, so Niva's 1.7 went to
+ * locale has its preview, processed, with a poster image. Preflight never looked at previews, so one release went to
  * review with them in five of 21 languages and four of those showing a tile that never loads (2026-10-14).
  */
 export async function previewProblems(client, config, platform, locs) {

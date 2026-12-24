@@ -20,7 +20,7 @@ const LIFECYCLE = {
  *
  * `tracks/<t>/releases` returns what a track carries NOW. There is no endpoint for superseded
  * production releases, so a game that pushed several of them under one version name has no record of
- * the earlier ones — Niva did exactly that, which is why its `marketingVersion` comment exists at
+ * the earlier ones — one game did exactly that, which is why its `marketingVersion` comment exists at
  * all. `edits.bundles` lists every versionCode ever uploaded and is shown below for that reason, but
  * uploaded is not released and a tag must never be minted from it.
  *

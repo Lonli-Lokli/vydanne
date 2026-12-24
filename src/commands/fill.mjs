@@ -227,7 +227,7 @@ async function uploadScreenshots(config, client, platform, verLocs) {
         console.log(yellow(`    ${code}/${dt}: already has ${existing.length}, skipping (set VYDANNE_REPLACE=1 to replace)`));
         continue;
       }
-      // A set the store already shows, file for file, in the same order, is kept: replacing every set re-sent Niva's
+      // A set the store already shows, file for file, in the same order, is kept: replacing every set re-sent a game's
       // twenty-one iPad sets (210 deletes and 210 uploads) when only the iPhone and Duo art had changed (2026-10-14).
       // Only a match Apple's checksums prove counts; a shot with no checksum is replaced as before.
       if (existing.length && matchesStore(existing, shotsById, list.map((f) => [f, md5(fs.readFileSync(path.join(base, code, f)))]))) {

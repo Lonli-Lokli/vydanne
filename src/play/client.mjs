@@ -109,7 +109,7 @@ export class PlayClient {
    *
    * Needs no edit, and it is a different answer from `edits/…/tracks`. That one reports the last
    * write; this reports reality, and the two disagree exactly when it matters most. Measured on
-   * Niva, 2026-09-05:
+   * a live game, 2026-09-05:
    *
    *   edits/…/tracks   alpha → [131]                       "the upload worked"
    *   tracks/alpha/…   alpha → 1.4 (131) IN_REVIEW

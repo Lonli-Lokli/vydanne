@@ -23,8 +23,8 @@ import dotenv from "dotenv";
  * Shipping under more than one account? Use named profiles, selected with `VYDANNE_PROFILE`, or pinned
  * per app via `asc: { profile: "client-x" }` — a name, still not a secret:
  *
- *   { "default": "kupalinka",
- *     "profiles": { "kupalinka": { "keyId": "…", "issuerId": "…" },
+ *   { "default": "studio",
+ *     "profiles": { "studio": { "keyId": "…", "issuerId": "…" },
  *                   "client-x":  { "keyId": "…", "issuerId": "…" } } }
  *
  * The .p8 is never read here — it stays at ~/.appstoreconnect/private_keys/AuthKey_<keyId>.p8 (jwt.mjs),

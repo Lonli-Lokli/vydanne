@@ -46,7 +46,7 @@ export async function putUploadOperations(ops, bytes, label) {
 /**
  * Wait for uploaded App Previews to finish processing, set each one's poster frame where `poster` asks for one, and
  * wait for Apple's poster IMAGE before calling it done. App Store Connect shows a preview with no image as a tile that
- * never loads: Niva's 1.7 previews sat like that in four languages after their poster was set to 8 s, each reading
+ * never loads: one release's previews sat like that in four languages after their poster was set to 8 s, each reading
  * `COMPLETE` with a 0×0 image, while the one language whose poster was never set had Apple's own frame and an image
  * (2026-10-14). A preview with no `poster` keeps Apple's frame (about 5 s in) and is only waited on.
  *

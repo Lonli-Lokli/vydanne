@@ -78,11 +78,11 @@ const ON_PLATFORM = `&filter[preReleaseVersion.platform]=${PLATFORM}`;
  * **The highest build number this app has, which is not the same as the newest.**
  *
  * [newestBuild] sorts by upload date, and that is the wrong baseline for a gate: on 2026-09-04
- * Vodar's newest upload WAS the broken one, a build numbered `1` sitting above a `131`, so
+ * one game's newest upload WAS the broken one, a build numbered `1` sitting above a `131`, so
  * comparing against it would have compared 1 with 1 and waved it through. The invariant is about
  * the maximum, so read the maximum.
  *
- * Two readings, because an app can ship iOS and Mac builds of one number from one commit (Asilak):
+ * Two readings, because an app can ship iOS and Mac builds of one number from one commit:
  * [highest] counts every platform, so a number below any of them is still refused, while [held] and
  * [highestHere] are this platform's alone. Keyed by number across platforms, a Mac build 4771 read as
  * the iOS 4771 already up (2026-11-29), and the iOS archive was never uploaded.
@@ -128,7 +128,7 @@ export async function ipaBundleId(ipa) {
 async function ipaPlistKey(ipa, key) {
   try {
     // The app's own Info.plist only: unzip's `*` also crosses `/`, so `Payload/*.app/Info.plist` matched a Watch
-    // app's or a bundle's plist too, and the first one stored won (Asilak 1.5 (2014) read as its Watch app).
+    // app's or a bundle's plist too, and the first one stored won (an app was read as its own Watch app).
     const { stdout: names } = await run_("unzip", ["-Z1", ipa], { maxBuffer: 32 * 1024 * 1024 });
     const plist = names.split("\n").find((name) => /^Payload\/[^/]+\.app\/Info\.plist$/.test(name));
     if (!plist) return null;
